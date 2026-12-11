@@ -3,6 +3,7 @@ import {
   Activity, ArrowUpRight, BarChart3, Bookmark, Check, Code2, GitCommit,
   GitFork, GitPullRequest, LayoutDashboard, Loader2, Search, Star, Trash2,
   Users, X, ExternalLink, TrendingUp, CircleDot, RefreshCw,
+  ShieldCheck, AlertTriangle, Zap, Gauge, ShieldAlert,
 } from 'lucide-react'
 import {
   BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -58,6 +59,20 @@ interface GitHubSearchResponse {
   items: Repository[]
 }
 
+interface HealthMetric {
+  label: string
+  score: number
+  weight: number
+  description: string
+}
+
+interface RiskMetric {
+  label: string
+  risk: number
+  weight: number
+  description: string
+}
+
 type Page = 'dashboard' | 'bookmarks' | 'compare'
 
 const API = 'https://api.github.com'
@@ -90,6 +105,604 @@ const formatDate = (date: string): string => {
     year: 'numeric',
   })
 }
+
+const getDaysAgo = (date: string): number => {
+  const timestamp = new Date(date).getTime()
+
+  if (!Number.isFinite(timestamp)) return 9999
+
+  return Math.max(
+    0,
+    Math.floor((Date.now() - timestamp) / (1000 * 60 * 60 * 24)),
+  )
+}
+
+const getRecencyScore = (days: number): number => {
+  if (days <= 7) return 100
+  if (days <= 30) return 85
+  if (days <= 90) return 65
+  if (days <= 180) return 45
+  if (days <= 365) return 30
+  return 15
+}
+
+const getHealthStatus = (score: number) => {
+  if (score >= 85) {
+    return {
+      label: 'Excellent',
+      description: 'Strong repository health signals.',
+      color: '#34d399',
+    }
+  }
+
+  if (score >= 70) {
+    return {
+      label: 'Healthy',
+      description: 'The repository shows positive health signals.',
+      color: '#22d3ee',
+    }
+  }
+
+  if (score >= 50) {
+    return {
+      label: 'Moderate',
+      description: 'Some areas could benefit from attention.',
+      color: '#fbbf24',
+    }
+  }
+
+  return {
+    label: 'Needs Attention',
+    description: 'Several repository health signals need monitoring.',
+    color: '#fb7185',
+  }
+}
+
+const calculateHealthMetrics = (
+  repo: Repository,
+  commits: Commit[],
+  contributors: Contributor[],
+): HealthMetric[] => {
+  const latestCommitDate = commits.find(
+    commit => commit.commit.author?.date,
+  )?.commit.author?.date
+
+  const commitRecency = latestCommitDate
+    ? getRecencyScore(getDaysAgo(latestCommitDate))
+    : 25
+
+  const commitPresence = Math.min(commits.length / 8, 1) * 100
+
+  const developmentScore = Math.round(
+    commitRecency * 0.7 + commitPresence * 0.3,
+  )
+
+  const starScore = Math.min(
+    100,
+    (Math.log10(repo.stargazers_count + 1) / 5) * 100,
+  )
+
+  const forkScore = Math.min(
+    100,
+    (Math.log10(repo.forks_count + 1) / 3) * 100,
+  )
+
+  const contributorScore = Math.min(
+    100,
+    (contributors.length / 5) * 100,
+  )
+
+  const communityScore = Math.round(
+    starScore * 0.4 +
+    forkScore * 0.3 +
+    contributorScore * 0.3,
+  )
+
+  const openIssues = repo.open_issues_count
+
+  let issueScore = 100
+
+  if (openIssues > 250) issueScore = 25
+  else if (openIssues > 100) issueScore = 40
+  else if (openIssues > 50) issueScore = 55
+  else if (openIssues > 20) issueScore = 70
+  else if (openIssues > 5) issueScore = 85
+
+  const maintenanceScore = getRecencyScore(
+    getDaysAgo(repo.updated_at),
+  )
+
+  return [
+    {
+      label: 'Development Activity',
+      score: developmentScore,
+      weight: 30,
+      description: 'Recent commit recency and available commit signals.',
+    },
+    {
+      label: 'Community Engagement',
+      score: communityScore,
+      weight: 20,
+      description: 'Stars, forks and retrieved contributor information.',
+    },
+    {
+      label: 'Issue Management',
+      score: issueScore,
+      weight: 25,
+      description: 'Open-issue backlog indicator.',
+    },
+    {
+      label: 'Project Maintenance',
+      score: maintenanceScore,
+      weight: 25,
+      description: 'Recency of the repository update timestamp.',
+    },
+  ]
+}
+
+const getRecommendations = (metrics: HealthMetric[]): string[] => {
+  const recommendations: string[] = []
+
+  if (metrics[0].score >= 75) {
+    recommendations.push('Recent development activity looks strong.')
+  } else {
+    recommendations.push('Monitor recent commits and development activity.')
+  }
+
+  if (metrics[1].score >= 70) {
+    recommendations.push('The repository shows encouraging community engagement.')
+  } else {
+    recommendations.push('Community engagement could be strengthened.')
+  }
+
+  if (metrics[2].score < 70) {
+    recommendations.push('Review the open-issue backlog and prioritize maintenance.')
+  } else {
+    recommendations.push('The open-issue count is relatively manageable.')
+  }
+
+  if (metrics[3].score >= 75) {
+    recommendations.push('The repository has been updated recently.')
+  } else {
+    recommendations.push('Check whether the project is still actively maintained.')
+  }
+
+  return recommendations
+}
+
+/* =========================================================
+   FEATURE 2: REPOSITORY RISK & MAINTENANCE ANALYSIS
+========================================================= */
+
+const getRiskLevel = (score: number) => {
+  if (score < 30) {
+    return {
+      label: 'Low Risk',
+      description: 'No major maintenance warning signals detected.',
+      color: '#34d399',
+    }
+  }
+
+  if (score < 55) {
+    return {
+      label: 'Moderate Risk',
+      description: 'Some repository maintenance signals need monitoring.',
+      color: '#fbbf24',
+    }
+  }
+
+  if (score < 75) {
+    return {
+      label: 'High Risk',
+      description: 'Several maintenance warning signals were detected.',
+      color: '#fb923c',
+    }
+  }
+
+  return {
+    label: 'Critical Risk',
+    description: 'Strong warning signals suggest possible maintenance challenges.',
+    color: '#fb7185',
+  }
+}
+
+const calculateRiskMetrics = (
+  repo: Repository,
+  commits: Commit[],
+  contributors: Contributor[],
+): RiskMetric[] => {
+  // 1. OPEN ISSUE BACKLOG RISK
+
+  const issues = repo.open_issues_count
+  let issueRisk = 10
+
+  if (issues > 250) issueRisk = 95
+  else if (issues > 100) issueRisk = 80
+  else if (issues > 50) issueRisk = 65
+  else if (issues > 20) issueRisk = 45
+  else if (issues > 5) issueRisk = 25
+
+  // 2. REPOSITORY INACTIVITY RISK
+
+  const updateDays = getDaysAgo(repo.updated_at)
+  let inactivityRisk = 10
+
+  if (updateDays > 365) inactivityRisk = 95
+  else if (updateDays > 180) inactivityRisk = 80
+  else if (updateDays > 90) inactivityRisk = 60
+  else if (updateDays > 30) inactivityRisk = 35
+
+  // 3. CONTRIBUTOR DEPENDENCY RISK
+
+  let contributorRisk = 50
+
+  if (contributors.length > 0) {
+    const totalContributions = contributors.reduce(
+      (sum, person) => sum + person.contributions,
+      0,
+    )
+
+    const topContributor = Math.max(
+      ...contributors.map(person => person.contributions),
+    )
+
+    const concentration = totalContributions > 0
+      ? (topContributor / totalContributions) * 100
+      : 0
+
+    if (contributors.length === 1) contributorRisk = 85
+    else if (concentration >= 85) contributorRisk = 95
+    else if (concentration >= 70) contributorRisk = 75
+    else if (concentration >= 50) contributorRisk = 55
+    else if (concentration >= 30) contributorRisk = 35
+    else contributorRisk = 15
+  }
+
+  // 4. RECENT COMMIT INACTIVITY RISK
+
+  const latestCommit = commits.find(
+    commit => commit.commit.author?.date,
+  )?.commit.author?.date
+
+  let commitRisk = 50
+
+  if (latestCommit) {
+    const days = getDaysAgo(latestCommit)
+
+    if (days <= 30) commitRisk = 10
+    else if (days <= 90) commitRisk = 30
+    else if (days <= 180) commitRisk = 55
+    else if (days <= 365) commitRisk = 75
+    else commitRisk = 95
+  }
+
+  return [
+    {
+      label: 'Issue Backlog Risk',
+      risk: issueRisk,
+      weight: 35,
+      description: `${formatNumber(issues)} open issues reported by GitHub.`,
+    },
+    {
+      label: 'Repository Inactivity',
+      risk: inactivityRisk,
+      weight: 30,
+      description: updateDays > 365
+        ? 'Repository has not been updated for over a year.'
+        : `Last repository update was ${updateDays} days ago.`,
+    },
+    {
+      label: 'Contributor Dependency',
+      risk: contributorRisk,
+      weight: 20,
+      description: contributors.length
+        ? `Based on the contribution distribution of ${contributors.length} retrieved contributors.`
+        : 'Contributor data is unavailable.',
+    },
+    {
+      label: 'Commit Inactivity',
+      risk: commitRisk,
+      weight: 15,
+      description: latestCommit
+        ? `Latest retrieved commit: ${getDaysAgo(latestCommit)} days ago.`
+        : 'Recent commit information is unavailable.',
+    },
+  ]
+}
+
+const getRiskRecommendations = (
+  metrics: RiskMetric[],
+): string[] => {
+  const recommendations: string[] = []
+
+  const issue = metrics[0]
+  const inactivity = metrics[1]
+  const contributor = metrics[2]
+  const commit = metrics[3]
+
+  if (issue.risk >= 60) {
+    recommendations.push(
+      'Investigate the open-issue backlog and prioritize issue triaging.',
+    )
+  } else {
+    recommendations.push(
+      'The current open-issue count does not indicate a major backlog warning.',
+    )
+  }
+
+  if (inactivity.risk >= 60) {
+    recommendations.push(
+      'Check project maintenance status and consider scheduling an update.',
+    )
+  } else {
+    recommendations.push(
+      'Recent repository updates indicate ongoing maintenance activity.',
+    )
+  }
+
+  if (contributor.risk >= 60) {
+    recommendations.push(
+      'Encourage more contributors to reduce dependency on a small contributor group.',
+    )
+  } else {
+    recommendations.push(
+      'The retrieved contributor sample does not show strong concentration.',
+    )
+  }
+
+  if (commit.risk >= 60) {
+    recommendations.push(
+      'Review the recent commit history to understand the development slowdown.',
+    )
+  } else {
+    recommendations.push(
+      'Recent commit activity does not indicate a major inactivity warning.',
+    )
+  }
+
+  return recommendations
+}
+
+function RepositoryRiskAnalysis({
+  repo,
+  commits,
+  contributors,
+  loading,
+}: {
+  repo: Repository
+  commits: Commit[]
+  contributors: Contributor[]
+  loading: boolean
+}) {
+  const metrics = calculateRiskMetrics(repo, commits, contributors)
+
+  const overallRisk = Math.round(
+    metrics.reduce(
+      (total, metric) => total + metric.risk * metric.weight,
+      0,
+    ) / 100,
+  )
+
+  const status = getRiskLevel(overallRisk)
+  const recommendations = getRiskRecommendations(metrics)
+
+  const circumference = 2 * Math.PI * 65
+  const progress = (overallRisk / 100) * circumference
+
+  return (
+    <div className="mt-8 overflow-hidden rounded-2xl border border-red-400/20 bg-gradient-to-br from-[#211625] via-[#171827] to-[#1b2037] p-5 sm:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 text-rose-300">
+            <ShieldAlert size={21} />
+
+            <span className="text-xs font-semibold uppercase tracking-[2px]">
+              GitSight Risk Intelligence
+            </span>
+          </div>
+
+          <h3 className="mt-3 text-2xl font-bold">
+            Repository Risk Analysis
+          </h3>
+
+          <p className="mt-2 text-sm text-slate-400">
+            Identify possible maintenance and contributor dependency risks.
+          </p>
+        </div>
+
+        <span
+          className="rounded-full border px-4 py-2 text-xs font-semibold"
+          style={{
+            color: status.color,
+            borderColor: `${status.color}55`,
+            backgroundColor: `${status.color}15`,
+          }}
+        >
+          {status.label}
+        </span>
+      </div>
+
+      {loading ? (
+        <div className="flex min-h-64 items-center justify-center gap-3 text-sm text-slate-400">
+          <Loader2 className="animate-spin text-rose-400" size={22} />
+          Evaluating repository risks...
+        </div>
+      ) : (
+        <>
+          <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
+            {/* RISK SCORE CIRCLE */}
+
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-white/5 bg-[#0b1426]/70 p-7">
+              <div className="relative flex h-44 w-44 items-center justify-center">
+                <svg
+                  viewBox="0 0 160 160"
+                  className="absolute inset-0 h-full w-full -rotate-90"
+                >
+                  <circle
+                    cx="80"
+                    cy="80"
+                    r="65"
+                    stroke="#334155"
+                    strokeWidth="10"
+                    fill="none"
+                  />
+
+                  <circle
+                    cx="80"
+                    cy="80"
+                    r="65"
+                    stroke={status.color}
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    fill="none"
+                    strokeDasharray={`${progress} ${circumference}`}
+                    className="transition-all duration-1000"
+                  />
+                </svg>
+
+                <div className="text-center">
+                  <p className="text-5xl font-bold">
+                    {overallRisk}
+                  </p>
+
+                  <p className="mt-1 text-xs uppercase tracking-[2px] text-slate-500">
+                    Risk out of 100
+                  </p>
+                </div>
+              </div>
+
+              <h4
+                className="mt-4 text-xl font-bold"
+                style={{ color: status.color }}
+              >
+                {status.label}
+              </h4>
+
+              <p className="mt-2 text-center text-xs text-slate-400">
+                {status.description}
+              </p>
+
+              <p className="mt-4 text-center text-[10px] text-slate-500">
+                Higher score = more warning signals
+              </p>
+            </div>
+
+            {/* RISK BREAKDOWN */}
+
+            <div>
+              <h4 className="mb-5 flex items-center gap-2 font-semibold">
+                <Gauge size={19} className="text-rose-400" />
+                Maintenance Risk Indicators
+              </h4>
+
+              <div className="space-y-6">
+                {metrics.map(metric => {
+                  const color =
+                    metric.risk >= 75
+                      ? '#fb7185'
+                      : metric.risk >= 55
+                        ? '#fb923c'
+                        : metric.risk >= 30
+                          ? '#fbbf24'
+                          : '#34d399'
+
+                  return (
+                    <div key={metric.label}>
+                      <div className="mb-2 flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-medium">
+                            {metric.label}
+                          </p>
+
+                          <p className="mt-1 text-[11px] text-slate-500">
+                            Weight: {metric.weight}%
+                          </p>
+                        </div>
+
+                        <span
+                          className="text-sm font-bold"
+                          style={{ color }}
+                        >
+                          {metric.risk}/100
+                        </span>
+                      </div>
+
+                      <div className="h-2.5 overflow-hidden rounded-full bg-slate-700">
+                        <div
+                          className="h-full rounded-full transition-all duration-1000"
+                          style={{
+                            width: `${metric.risk}%`,
+                            backgroundColor: color,
+                          }}
+                        />
+                      </div>
+
+                      <p className="mt-1.5 text-[10px] text-slate-500">
+                        {metric.description}
+                      </p>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* RISK RECOMMENDATIONS */}
+
+          <div className="mt-8 rounded-2xl border border-white/5 bg-[#0b1426]/70 p-5">
+            <h4 className="flex items-center gap-2 font-semibold">
+              <Zap size={19} className="text-yellow-400" />
+              Maintenance Recommendations
+            </h4>
+
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {recommendations.map((recommendation, index) => (
+                <div
+                  key={index}
+                  className="flex items-start gap-3 rounded-xl bg-white/[0.03] p-3"
+                >
+                  {metrics[index].risk >= 60 ? (
+                    <AlertTriangle
+                      size={17}
+                      className="mt-0.5 shrink-0 text-amber-400"
+                    />
+                  ) : (
+                    <Check
+                      size={17}
+                      className="mt-0.5 shrink-0 text-emerald-400"
+                    />
+                  )}
+
+                  <p className="text-xs leading-5 text-slate-300">
+                    {recommendation}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-5 rounded-xl border border-rose-400/10 bg-rose-400/5 p-4">
+            <p className="text-[11px] leading-5 text-slate-400">
+              <strong className="text-rose-300">
+                Risk methodology:
+              </strong>{' '}
+              This is a GitSight-defined heuristic, not an official GitHub
+              risk rating. Contributor dependency is estimated from up to
+              100 retrieved contributors, not the complete contribution
+              history. GitHub's open issue count can include pull requests.
+              High issue counts and concentrated contributions are warning
+              signals, not proof of poor project maintenance.
+            </p>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+/* =========================================================
+   SHARED COMPONENTS
+========================================================= */
 
 const getErrorMessage = (error: unknown): string =>
   error instanceof Error
@@ -235,6 +848,233 @@ function RepositoryCard({
   )
 }
 
+/* =========================================================
+   REPOSITORY HEALTH SCORE
+========================================================= */
+
+interface HealthScoreProps {
+  repo: Repository
+  commits: Commit[]
+  contributors: Contributor[]
+  loading: boolean
+}
+
+function HealthScore({
+  repo,
+  commits,
+  contributors,
+  loading,
+}: HealthScoreProps) {
+  const metrics = calculateHealthMetrics(repo, commits, contributors)
+
+  const overallScore = Math.round(
+    metrics.reduce(
+      (total, metric) => total + metric.score * metric.weight,
+      0,
+    ) / 100,
+  )
+
+  const status = getHealthStatus(overallScore)
+  const recommendations = getRecommendations(metrics)
+
+  const circumference = 2 * Math.PI * 65
+  const progress = (overallScore / 100) * circumference
+
+  return (
+    <div className="mt-8 overflow-hidden rounded-2xl border border-indigo-400/20 bg-gradient-to-br from-[#111c30] via-[#111827] to-[#172044] p-5 sm:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 text-indigo-300">
+            <ShieldCheck size={21} />
+
+            <span className="text-xs font-semibold uppercase tracking-[2px]">
+              GitSight Intelligence
+            </span>
+          </div>
+
+          <h3 className="mt-3 text-2xl font-bold">
+            Repository Health Score
+          </h3>
+
+          <p className="mt-2 text-sm text-slate-400">
+            A heuristic evaluation of repository health signals.
+          </p>
+        </div>
+
+        <span
+          className="rounded-full border px-4 py-2 text-xs font-semibold"
+          style={{
+            color: status.color,
+            borderColor: `${status.color}55`,
+            backgroundColor: `${status.color}15`,
+          }}
+        >
+          {status.label}
+        </span>
+      </div>
+
+      {loading ? (
+        <div className="flex min-h-64 items-center justify-center gap-3 text-sm text-slate-400">
+          <Loader2 className="animate-spin text-indigo-400" size={22} />
+          Analyzing repository health...
+        </div>
+      ) : (
+        <>
+          <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-white/5 bg-[#0b1426]/70 p-7">
+              <div className="relative flex h-44 w-44 items-center justify-center">
+                <svg
+                  viewBox="0 0 160 160"
+                  className="absolute inset-0 h-full w-full -rotate-90"
+                >
+                  <circle
+                    cx="80"
+                    cy="80"
+                    r="65"
+                    stroke="#334155"
+                    strokeWidth="10"
+                    fill="none"
+                  />
+
+                  <circle
+                    cx="80"
+                    cy="80"
+                    r="65"
+                    stroke={status.color}
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    fill="none"
+                    strokeDasharray={`${progress} ${circumference}`}
+                    className="transition-all duration-1000"
+                  />
+                </svg>
+
+                <div className="text-center">
+                  <p className="text-5xl font-bold">
+                    {overallScore}
+                  </p>
+
+                  <p className="mt-1 text-xs uppercase tracking-[2px] text-slate-500">
+                    Out of 100
+                  </p>
+                </div>
+              </div>
+
+              <h4
+                className="mt-4 text-xl font-bold"
+                style={{ color: status.color }}
+              >
+                {status.label}
+              </h4>
+
+              <p className="mt-2 text-center text-xs text-slate-400">
+                {status.description}
+              </p>
+            </div>
+
+            <div>
+              <h4 className="mb-5 flex items-center gap-2 font-semibold">
+                <Gauge size={19} className="text-indigo-400" />
+                Health Breakdown
+              </h4>
+
+              <div className="space-y-6">
+                {metrics.map(metric => (
+                  <div key={metric.label}>
+                    <div className="mb-2 flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-medium">
+                          {metric.label}
+                        </p>
+
+                        <p className="mt-1 text-[11px] text-slate-500">
+                          Weight: {metric.weight}%
+                        </p>
+                      </div>
+
+                      <span
+                        className="text-sm font-bold"
+                        style={{
+                          color: getHealthStatus(metric.score).color,
+                        }}
+                      >
+                        {metric.score}/100
+                      </span>
+                    </div>
+
+                    <div className="h-2.5 overflow-hidden rounded-full bg-slate-700">
+                      <div
+                        className="h-full rounded-full transition-all duration-1000"
+                        style={{
+                          width: `${metric.score}%`,
+                          backgroundColor: getHealthStatus(metric.score).color,
+                        }}
+                      />
+                    </div>
+
+                    <p className="mt-1.5 text-[10px] text-slate-500">
+                      {metric.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 rounded-2xl border border-white/5 bg-[#0b1426]/70 p-5">
+            <h4 className="flex items-center gap-2 font-semibold">
+              <Zap size={19} className="text-yellow-400" />
+              GitSight Recommendations
+            </h4>
+
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {recommendations.map((recommendation, index) => (
+                <div
+                  key={index}
+                  className="flex items-start gap-3 rounded-xl bg-white/[0.03] p-3"
+                >
+                  {metrics[index].score >= 70 ? (
+                    <Check
+                      size={17}
+                      className="mt-0.5 shrink-0 text-emerald-400"
+                    />
+                  ) : (
+                    <AlertTriangle
+                      size={17}
+                      className="mt-0.5 shrink-0 text-amber-400"
+                    />
+                  )}
+
+                  <p className="text-xs leading-5 text-slate-300">
+                    {recommendation}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-5 rounded-xl border border-amber-400/10 bg-amber-400/5 p-4">
+            <p className="text-[11px] leading-5 text-slate-400">
+              <strong className="text-amber-300">
+                Scoring methodology:
+              </strong>{' '}
+              This is a GitSight-defined heuristic based on available public
+              GitHub signals. It is not an official GitHub rating or a
+              comprehensive code-quality audit. The issue category uses
+              open-issue count as a backlog indicator, not issue resolution
+              rates. Scores may vary as repository data changes.
+            </p>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+/* =========================================================
+   MAIN APPLICATION
+========================================================= */
+
 export default function App() {
   const [page, setPage] = useState<Page>('dashboard')
   const [query, setQuery] = useState('')
@@ -332,6 +1172,7 @@ export default function App() {
 
   const loadRepositoryInsights = async (repo: Repository) => {
     setSelectedRepo(repo)
+    setPage('dashboard')
 
     setActivityLoading(true)
     setActivityError('')
@@ -351,39 +1192,43 @@ export default function App() {
       .catch(err => setLanguageError(getErrorMessage(err)))
       .finally(() => setLanguageLoading(false))
 
-    try {
-      const [
-        commitData,
-        contributorData,
-        activityData,
-      ] = await Promise.all([
-        fetchGitHub<Commit[]>(
-          `${API}/repos/${repo.full_name}/commits?per_page=8`,
-        ),
+    const commitPromise = fetchGitHub<Commit[]>(
+      `${API}/repos/${repo.full_name}/commits?per_page=8`,
+    )
+      .then(setCommits)
+      .catch(err => setActivityError(getErrorMessage(err)))
 
-        fetchGitHub<Contributor[]>(
-          `${API}/repos/${repo.full_name}/contributors?per_page=5`,
-        ),
+    // Retrieve up to 100 contributors for a larger sample
+    // in the contributor dependency analysis.
 
-        fetchGitHub<WeeklyActivity[]>(
-          `${API}/repos/${repo.full_name}/stats/commit_activity`,
-        ),
-      ])
+    const contributorPromise = fetchGitHub<Contributor[]>(
+      `${API}/repos/${repo.full_name}/contributors?per_page=100`,
+    )
+      .then(setContributors)
+      .catch(err => setActivityError(getErrorMessage(err)))
 
-      setCommits(commitData)
-      setContributors(contributorData)
+    const activityPromise = fetchGitHub<WeeklyActivity[]>(
+      `${API}/repos/${repo.full_name}/stats/commit_activity`,
+    )
+      .then(data => {
+        setWeeklyActivity(
+          data.slice(-12).map(item => ({
+            week: item.week,
+            total: item.total,
+          })),
+        )
+      })
+      .catch(() => {
+        setWeeklyActivity([])
+      })
 
-      setWeeklyActivity(
-        activityData.slice(-12).map(item => ({
-          week: item.week,
-          total: item.total,
-        })),
-      )
-    } catch (err) {
-      setActivityError(getErrorMessage(err))
-    } finally {
-      setActivityLoading(false)
-    }
+    await Promise.all([
+      commitPromise,
+      contributorPromise,
+      activityPromise,
+    ])
+
+    setActivityLoading(false)
   }
 
   const compareRepositories = async (
@@ -652,8 +1497,6 @@ export default function App() {
 
           {page === 'dashboard' && (
             <>
-              {/* STATISTICS */}
-
               <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
                   title="Repositories Found"
@@ -884,30 +1727,22 @@ export default function App() {
                     {[
                       {
                         label: 'Stars',
-                        value: formatNumber(
-                          selectedRepo.stargazers_count,
-                        ),
+                        value: formatNumber(selectedRepo.stargazers_count),
                         icon: Star,
                       },
                       {
                         label: 'Forks',
-                        value: formatNumber(
-                          selectedRepo.forks_count,
-                        ),
+                        value: formatNumber(selectedRepo.forks_count),
                         icon: GitFork,
                       },
                       {
                         label: 'Watchers',
-                        value: formatNumber(
-                          selectedRepo.watchers_count,
-                        ),
+                        value: formatNumber(selectedRepo.watchers_count),
                         icon: Users,
                       },
                       {
                         label: 'Open Issues',
-                        value: formatNumber(
-                          selectedRepo.open_issues_count,
-                        ),
+                        value: formatNumber(selectedRepo.open_issues_count),
                         icon: CircleDot,
                       },
                     ].map(stat => {
@@ -934,6 +1769,24 @@ export default function App() {
                       )
                     })}
                   </div>
+
+                  {/* FEATURE 1: HEALTH SCORE */}
+
+                  <HealthScore
+                    repo={selectedRepo}
+                    commits={commits}
+                    contributors={contributors}
+                    loading={activityLoading}
+                  />
+
+                  {/* FEATURE 2: RISK ANALYSIS */}
+
+                  <RepositoryRiskAnalysis
+                    repo={selectedRepo}
+                    commits={commits}
+                    contributors={contributors}
+                    loading={activityLoading}
+                  />
 
                   {/* LANGUAGE DISTRIBUTION */}
 
@@ -1132,7 +1985,7 @@ export default function App() {
                         <Loader2 className="animate-spin text-indigo-400" />
                       ) : contributors.length > 0 ? (
                         <div className="space-y-3">
-                          {contributors.map(person => (
+                          {contributors.slice(0, 5).map(person => (
                             <a
                               key={person.login}
                               href={`https://github.com/${person.login}`}
