@@ -3,7 +3,7 @@ import {
   Activity, ArrowUpRight, BarChart3, Bookmark, Check, Code2, GitCommit,
   GitFork, GitPullRequest, LayoutDashboard, Loader2, Search, Star, Trash2,
   Users, X, ExternalLink, TrendingUp, CircleDot, RefreshCw,
-  ShieldCheck, AlertTriangle, Zap, Gauge, ShieldAlert,
+  ShieldCheck, AlertTriangle, Zap, Gauge, ShieldAlert, Link2,
 } from 'lucide-react'
 import {
   BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -78,16 +78,8 @@ type Page = 'dashboard' | 'bookmarks' | 'compare'
 const API = 'https://api.github.com'
 
 const LANGUAGE_COLORS = [
-  '#818cf8',
-  '#22d3ee',
-  '#34d399',
-  '#fbbf24',
-  '#f472b6',
-  '#a78bfa',
-  '#fb923c',
-  '#60a5fa',
-  '#f87171',
-  '#a3e635',
+  '#818cf8', '#22d3ee', '#34d399', '#fbbf24', '#f472b6',
+  '#a78bfa', '#fb923c', '#60a5fa', '#f87171', '#a3e635',
 ]
 
 const formatNumber = (value: number): string =>
@@ -157,6 +149,68 @@ const getHealthStatus = (score: number) => {
     color: '#fb7185',
   }
 }
+
+/* =========================================================
+   UNIVERSAL REPOSITORY INPUT VALIDATION
+========================================================= */
+
+const normalizeRepositoryInput = (input: string): string => {
+  let value = input.trim()
+
+  if (!value) {
+    throw new Error('Please enter a GitHub repository URL or owner/repository.')
+  }
+
+  // Accept complete GitHub URLs.
+  if (/^https?:\/\//i.test(value)) {
+    let parsedUrl: URL
+
+    try {
+      parsedUrl = new URL(value)
+    } catch {
+      throw new Error('Please enter a valid GitHub repository URL.')
+    }
+
+    if (
+      parsedUrl.hostname.toLowerCase() !== 'github.com' &&
+      parsedUrl.hostname.toLowerCase() !== 'www.github.com'
+    ) {
+      throw new Error('Please enter a URL from github.com.')
+    }
+
+    value = parsedUrl.pathname
+  } else {
+    // Also accept github.com/owner/repository without https.
+    value = value.replace(/^www\.github\.com\//i, '')
+    value = value.replace(/^github\.com\//i, '')
+  }
+
+  value = value
+    .replace(/^\/+|\/+$/g, '')
+    .replace(/\.git$/i, '')
+
+  const parts = value.split('/').filter(Boolean)
+
+  if (parts.length !== 2) {
+    throw new Error(
+      'Invalid format. Enter owner/repository or a GitHub repository URL.',
+    )
+  }
+
+  const [owner, repository] = parts
+
+  const validName = /^[a-zA-Z0-9_.-]+$/
+
+  if (!validName.test(owner) || !validName.test(repository)) {
+    throw new Error('The repository owner or name contains invalid characters.')
+  }
+
+  return `${owner}/${repository}`
+}
+
+/* =========================================================
+   HEALTH SCORE CALCULATIONS
+========================================================= */
 
 const calculateHealthMetrics = (
   repo: Repository,
@@ -271,7 +325,7 @@ const getRecommendations = (metrics: HealthMetric[]): string[] => {
 }
 
 /* =========================================================
-   FEATURE 2: REPOSITORY RISK & MAINTENANCE ANALYSIS
+   RISK ANALYSIS
 ========================================================= */
 
 const getRiskLevel = (score: number) => {
@@ -311,8 +365,6 @@ const calculateRiskMetrics = (
   commits: Commit[],
   contributors: Contributor[],
 ): RiskMetric[] => {
-  // 1. OPEN ISSUE BACKLOG RISK
-
   const issues = repo.open_issues_count
   let issueRisk = 10
 
@@ -322,8 +374,6 @@ const calculateRiskMetrics = (
   else if (issues > 20) issueRisk = 45
   else if (issues > 5) issueRisk = 25
 
-  // 2. REPOSITORY INACTIVITY RISK
-
   const updateDays = getDaysAgo(repo.updated_at)
   let inactivityRisk = 10
 
@@ -331,8 +381,6 @@ const calculateRiskMetrics = (
   else if (updateDays > 180) inactivityRisk = 80
   else if (updateDays > 90) inactivityRisk = 60
   else if (updateDays > 30) inactivityRisk = 35
-
-  // 3. CONTRIBUTOR DEPENDENCY RISK
 
   let contributorRisk = 50
 
@@ -357,8 +405,6 @@ const calculateRiskMetrics = (
     else if (concentration >= 30) contributorRisk = 35
     else contributorRisk = 15
   }
-
-  // 4. RECENT COMMIT INACTIVITY RISK
 
   const latestCommit = commits.find(
     commit => commit.commit.author?.date,
@@ -410,58 +456,39 @@ const calculateRiskMetrics = (
   ]
 }
 
-const getRiskRecommendations = (
-  metrics: RiskMetric[],
-): string[] => {
+const getRiskRecommendations = (metrics: RiskMetric[]): string[] => {
   const recommendations: string[] = []
 
-  const issue = metrics[0]
-  const inactivity = metrics[1]
-  const contributor = metrics[2]
-  const commit = metrics[3]
-
-  if (issue.risk >= 60) {
-    recommendations.push(
-      'Investigate the open-issue backlog and prioritize issue triaging.',
-    )
+  if (metrics[0].risk >= 60) {
+    recommendations.push('Investigate the open-issue backlog and prioritize issue triaging.')
   } else {
-    recommendations.push(
-      'The current open-issue count does not indicate a major backlog warning.',
-    )
+    recommendations.push('The current open-issue count does not indicate a major backlog warning.')
   }
 
-  if (inactivity.risk >= 60) {
-    recommendations.push(
-      'Check project maintenance status and consider scheduling an update.',
-    )
+  if (metrics[1].risk >= 60) {
+    recommendations.push('Check project maintenance status and consider scheduling an update.')
   } else {
-    recommendations.push(
-      'Recent repository updates indicate ongoing maintenance activity.',
-    )
+    recommendations.push('Recent repository updates indicate ongoing maintenance activity.')
   }
 
-  if (contributor.risk >= 60) {
-    recommendations.push(
-      'Encourage more contributors to reduce dependency on a small contributor group.',
-    )
+  if (metrics[2].risk >= 60) {
+    recommendations.push('Encourage more contributors to reduce dependency on a small contributor group.')
   } else {
-    recommendations.push(
-      'The retrieved contributor sample does not show strong concentration.',
-    )
+    recommendations.push('The retrieved contributor sample does not show strong concentration.')
   }
 
-  if (commit.risk >= 60) {
-    recommendations.push(
-      'Review the recent commit history to understand the development slowdown.',
-    )
+  if (metrics[3].risk >= 60) {
+    recommendations.push('Review the recent commit history to understand the development slowdown.')
   } else {
-    recommendations.push(
-      'Recent commit activity does not indicate a major inactivity warning.',
-    )
+    recommendations.push('Recent commit activity does not indicate a major inactivity warning.')
   }
 
   return recommendations
 }
+
+/* =========================================================
+   RISK ANALYSIS COMPONENT
+========================================================= */
 
 function RepositoryRiskAnalysis({
   repo,
@@ -495,7 +522,6 @@ function RepositoryRiskAnalysis({
         <div>
           <div className="flex items-center gap-2 text-rose-300">
             <ShieldAlert size={21} />
-
             <span className="text-xs font-semibold uppercase tracking-[2px]">
               GitSight Risk Intelligence
             </span>
@@ -530,23 +556,10 @@ function RepositoryRiskAnalysis({
       ) : (
         <>
           <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
-            {/* RISK SCORE CIRCLE */}
-
             <div className="flex flex-col items-center justify-center rounded-2xl border border-white/5 bg-[#0b1426]/70 p-7">
               <div className="relative flex h-44 w-44 items-center justify-center">
-                <svg
-                  viewBox="0 0 160 160"
-                  className="absolute inset-0 h-full w-full -rotate-90"
-                >
-                  <circle
-                    cx="80"
-                    cy="80"
-                    r="65"
-                    stroke="#334155"
-                    strokeWidth="10"
-                    fill="none"
-                  />
-
+                <svg viewBox="0 0 160 160" className="absolute inset-0 h-full w-full -rotate-90">
+                  <circle cx="80" cy="80" r="65" stroke="#334155" strokeWidth="10" fill="none" />
                   <circle
                     cx="80"
                     cy="80"
@@ -561,20 +574,14 @@ function RepositoryRiskAnalysis({
                 </svg>
 
                 <div className="text-center">
-                  <p className="text-5xl font-bold">
-                    {overallRisk}
-                  </p>
-
+                  <p className="text-5xl font-bold">{overallRisk}</p>
                   <p className="mt-1 text-xs uppercase tracking-[2px] text-slate-500">
                     Risk out of 100
                   </p>
                 </div>
               </div>
 
-              <h4
-                className="mt-4 text-xl font-bold"
-                style={{ color: status.color }}
-              >
+              <h4 className="mt-4 text-xl font-bold" style={{ color: status.color }}>
                 {status.label}
               </h4>
 
@@ -587,8 +594,6 @@ function RepositoryRiskAnalysis({
               </p>
             </div>
 
-            {/* RISK BREAKDOWN */}
-
             <div>
               <h4 className="mb-5 flex items-center gap-2 font-semibold">
                 <Gauge size={19} className="text-rose-400" />
@@ -598,31 +603,22 @@ function RepositoryRiskAnalysis({
               <div className="space-y-6">
                 {metrics.map(metric => {
                   const color =
-                    metric.risk >= 75
-                      ? '#fb7185'
-                      : metric.risk >= 55
-                        ? '#fb923c'
-                        : metric.risk >= 30
-                          ? '#fbbf24'
+                    metric.risk >= 75 ? '#fb7185'
+                      : metric.risk >= 55 ? '#fb923c'
+                        : metric.risk >= 30 ? '#fbbf24'
                           : '#34d399'
 
                   return (
                     <div key={metric.label}>
                       <div className="mb-2 flex items-center justify-between gap-3">
                         <div>
-                          <p className="text-sm font-medium">
-                            {metric.label}
-                          </p>
-
+                          <p className="text-sm font-medium">{metric.label}</p>
                           <p className="mt-1 text-[11px] text-slate-500">
                             Weight: {metric.weight}%
                           </p>
                         </div>
 
-                        <span
-                          className="text-sm font-bold"
-                          style={{ color }}
-                        >
+                        <span className="text-sm font-bold" style={{ color }}>
                           {metric.risk}/100
                         </span>
                       </div>
@@ -647,8 +643,6 @@ function RepositoryRiskAnalysis({
             </div>
           </div>
 
-          {/* RISK RECOMMENDATIONS */}
-
           <div className="mt-8 rounded-2xl border border-white/5 bg-[#0b1426]/70 p-5">
             <h4 className="flex items-center gap-2 font-semibold">
               <Zap size={19} className="text-yellow-400" />
@@ -657,20 +651,11 @@ function RepositoryRiskAnalysis({
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {recommendations.map((recommendation, index) => (
-                <div
-                  key={index}
-                  className="flex items-start gap-3 rounded-xl bg-white/[0.03] p-3"
-                >
+                <div key={index} className="flex items-start gap-3 rounded-xl bg-white/[0.03] p-3">
                   {metrics[index].risk >= 60 ? (
-                    <AlertTriangle
-                      size={17}
-                      className="mt-0.5 shrink-0 text-amber-400"
-                    />
+                    <AlertTriangle size={17} className="mt-0.5 shrink-0 text-amber-400" />
                   ) : (
-                    <Check
-                      size={17}
-                      className="mt-0.5 shrink-0 text-emerald-400"
-                    />
+                    <Check size={17} className="mt-0.5 shrink-0 text-emerald-400" />
                   )}
 
                   <p className="text-xs leading-5 text-slate-300">
@@ -683,14 +668,10 @@ function RepositoryRiskAnalysis({
 
           <div className="mt-5 rounded-xl border border-rose-400/10 bg-rose-400/5 p-4">
             <p className="text-[11px] leading-5 text-slate-400">
-              <strong className="text-rose-300">
-                Risk methodology:
-              </strong>{' '}
-              This is a GitSight-defined heuristic, not an official GitHub
-              risk rating. Contributor dependency is estimated from up to
-              100 retrieved contributors, not the complete contribution
-              history. GitHub's open issue count can include pull requests.
-              High issue counts and concentrated contributions are warning
+              <strong className="text-rose-300">Risk methodology:</strong>{' '}
+              This is a GitSight-defined heuristic, not an official GitHub risk rating.
+              Contributor dependency is estimated from up to 100 retrieved contributors.
+              GitHub's open issue count can include pull requests. These are warning
               signals, not proof of poor project maintenance.
             </p>
           </div>
@@ -705,9 +686,7 @@ function RepositoryRiskAnalysis({
 ========================================================= */
 
 const getErrorMessage = (error: unknown): string =>
-  error instanceof Error
-    ? error.message
-    : 'Something went wrong. Please try again.'
+  error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 
 const fetchGitHub = async <T,>(url: string): Promise<T> => {
   const response = await fetch(url, {
@@ -724,7 +703,13 @@ const fetchGitHub = async <T,>(url: string): Promise<T> => {
     }
 
     if (response.status === 404) {
-      throw new Error('Repository not found.')
+      throw new Error(
+        'Repository not found. Check the owner and repository name.',
+      )
+    }
+
+    if (response.status === 451) {
+      throw new Error('This repository is unavailable due to legal restrictions.')
     }
 
     throw new Error(`GitHub API error: ${response.status}`)
@@ -740,24 +725,17 @@ interface StatCardProps {
   icon: typeof Star
 }
 
-function StatCard({
-  title,
-  value,
-  subtitle,
-  icon: Icon,
-}: StatCardProps) {
+function StatCard({ title, value, subtitle, icon: Icon }: StatCardProps) {
   return (
     <div className="rounded-2xl border border-white/10 bg-slate-900 p-5 transition hover:border-indigo-400/40">
       <div className="flex items-center justify-between">
         <p className="text-sm text-slate-400">{title}</p>
-
         <div className="rounded-xl bg-indigo-500/10 p-2">
           <Icon size={19} className="text-indigo-400" />
         </div>
       </div>
 
       <h2 className="mt-4 text-3xl font-bold text-white">{value}</h2>
-
       <p className="mt-2 text-xs text-slate-500">{subtitle}</p>
     </div>
   )
@@ -787,13 +765,8 @@ function RepositoryCard({
           />
 
           <div className="min-w-0">
-            <h3 className="truncate font-semibold text-white">
-              {repo.name}
-            </h3>
-
-            <p className="truncate text-xs text-slate-500">
-              {repo.owner.login}
-            </p>
+            <h3 className="truncate font-semibold text-white">{repo.name}</h3>
+            <p className="truncate text-xs text-slate-500">{repo.owner.login}</p>
           </div>
         </div>
 
@@ -852,19 +825,17 @@ function RepositoryCard({
    REPOSITORY HEALTH SCORE
 ========================================================= */
 
-interface HealthScoreProps {
-  repo: Repository
-  commits: Commit[]
-  contributors: Contributor[]
-  loading: boolean
-}
-
 function HealthScore({
   repo,
   commits,
   contributors,
   loading,
-}: HealthScoreProps) {
+}: {
+  repo: Repository
+  commits: Commit[]
+  contributors: Contributor[]
+  loading: boolean
+}) {
   const metrics = calculateHealthMetrics(repo, commits, contributors)
 
   const overallScore = Math.round(
@@ -886,15 +857,12 @@ function HealthScore({
         <div>
           <div className="flex items-center gap-2 text-indigo-300">
             <ShieldCheck size={21} />
-
             <span className="text-xs font-semibold uppercase tracking-[2px]">
               GitSight Intelligence
             </span>
           </div>
 
-          <h3 className="mt-3 text-2xl font-bold">
-            Repository Health Score
-          </h3>
+          <h3 className="mt-3 text-2xl font-bold">Repository Health Score</h3>
 
           <p className="mt-2 text-sm text-slate-400">
             A heuristic evaluation of repository health signals.
@@ -923,19 +891,8 @@ function HealthScore({
           <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
             <div className="flex flex-col items-center justify-center rounded-2xl border border-white/5 bg-[#0b1426]/70 p-7">
               <div className="relative flex h-44 w-44 items-center justify-center">
-                <svg
-                  viewBox="0 0 160 160"
-                  className="absolute inset-0 h-full w-full -rotate-90"
-                >
-                  <circle
-                    cx="80"
-                    cy="80"
-                    r="65"
-                    stroke="#334155"
-                    strokeWidth="10"
-                    fill="none"
-                  />
-
+                <svg viewBox="0 0 160 160" className="absolute inset-0 h-full w-full -rotate-90">
+                  <circle cx="80" cy="80" r="65" stroke="#334155" strokeWidth="10" fill="none" />
                   <circle
                     cx="80"
                     cy="80"
@@ -950,20 +907,14 @@ function HealthScore({
                 </svg>
 
                 <div className="text-center">
-                  <p className="text-5xl font-bold">
-                    {overallScore}
-                  </p>
-
+                  <p className="text-5xl font-bold">{overallScore}</p>
                   <p className="mt-1 text-xs uppercase tracking-[2px] text-slate-500">
                     Out of 100
                   </p>
                 </div>
               </div>
 
-              <h4
-                className="mt-4 text-xl font-bold"
-                style={{ color: status.color }}
-              >
+              <h4 className="mt-4 text-xl font-bold" style={{ color: status.color }}>
                 {status.label}
               </h4>
 
@@ -983,10 +934,7 @@ function HealthScore({
                   <div key={metric.label}>
                     <div className="mb-2 flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-sm font-medium">
-                          {metric.label}
-                        </p>
-
+                        <p className="text-sm font-medium">{metric.label}</p>
                         <p className="mt-1 text-[11px] text-slate-500">
                           Weight: {metric.weight}%
                         </p>
@@ -994,9 +942,7 @@ function HealthScore({
 
                       <span
                         className="text-sm font-bold"
-                        style={{
-                          color: getHealthStatus(metric.score).color,
-                        }}
+                        style={{ color: getHealthStatus(metric.score).color }}
                       >
                         {metric.score}/100
                       </span>
@@ -1029,20 +975,11 @@ function HealthScore({
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {recommendations.map((recommendation, index) => (
-                <div
-                  key={index}
-                  className="flex items-start gap-3 rounded-xl bg-white/[0.03] p-3"
-                >
+                <div key={index} className="flex items-start gap-3 rounded-xl bg-white/[0.03] p-3">
                   {metrics[index].score >= 70 ? (
-                    <Check
-                      size={17}
-                      className="mt-0.5 shrink-0 text-emerald-400"
-                    />
+                    <Check size={17} className="mt-0.5 shrink-0 text-emerald-400" />
                   ) : (
-                    <AlertTriangle
-                      size={17}
-                      className="mt-0.5 shrink-0 text-amber-400"
-                    />
+                    <AlertTriangle size={17} className="mt-0.5 shrink-0 text-amber-400" />
                   )}
 
                   <p className="text-xs leading-5 text-slate-300">
@@ -1055,14 +992,10 @@ function HealthScore({
 
           <div className="mt-5 rounded-xl border border-amber-400/10 bg-amber-400/5 p-4">
             <p className="text-[11px] leading-5 text-slate-400">
-              <strong className="text-amber-300">
-                Scoring methodology:
-              </strong>{' '}
-              This is a GitSight-defined heuristic based on available public
-              GitHub signals. It is not an official GitHub rating or a
-              comprehensive code-quality audit. The issue category uses
-              open-issue count as a backlog indicator, not issue resolution
-              rates. Scores may vary as repository data changes.
+              <strong className="text-amber-300">Scoring methodology:</strong>{' '}
+              This is a GitSight-defined heuristic based on available public GitHub
+              signals. It is not an official GitHub rating or a comprehensive
+              code-quality audit. Scores may vary as repository data changes.
             </p>
           </div>
         </>
@@ -1077,54 +1010,48 @@ function HealthScore({
 
 export default function App() {
   const [page, setPage] = useState<Page>('dashboard')
+
   const [query, setQuery] = useState('')
   const [repositories, setRepositories] = useState<Repository[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  // UNIVERSAL REPOSITORY ANALYZER STATE
+
+  const [directRepoInput, setDirectRepoInput] = useState('')
+  const [directRepoLoading, setDirectRepoLoading] = useState(false)
+  const [directRepoError, setDirectRepoError] = useState('')
+
   const [bookmarks, setBookmarks] = useState<Repository[]>(() => {
     try {
       const saved = localStorage.getItem('gitsight-bookmarks')
-
-      return saved
-        ? (JSON.parse(saved) as Repository[])
-        : []
+      return saved ? (JSON.parse(saved) as Repository[]) : []
     } catch {
       return []
     }
   })
 
-  const [selectedRepo, setSelectedRepo] =
-    useState<Repository | null>(null)
+  const [selectedRepo, setSelectedRepo] = useState<Repository | null>(null)
 
   const [commits, setCommits] = useState<Commit[]>([])
   const [contributors, setContributors] = useState<Contributor[]>([])
-  const [weeklyActivity, setWeeklyActivity] =
-    useState<WeeklyActivity[]>([])
+  const [weeklyActivity, setWeeklyActivity] = useState<WeeklyActivity[]>([])
 
   const [activityLoading, setActivityLoading] = useState(false)
   const [activityError, setActivityError] = useState('')
 
-  const [languages, setLanguages] =
-    useState<Record<string, number>>({})
-
+  const [languages, setLanguages] = useState<Record<string, number>>({})
   const [languageLoading, setLanguageLoading] = useState(false)
   const [languageError, setLanguageError] = useState('')
 
   const [compareOne, setCompareOne] = useState('')
   const [compareTwo, setCompareTwo] = useState('')
-
-  const [comparison, setComparison] =
-    useState<Repository[] | null>(null)
-
+  const [comparison, setComparison] = useState<Repository[] | null>(null)
   const [compareLoading, setCompareLoading] = useState(false)
   const [compareError, setCompareError] = useState('')
 
   useEffect(() => {
-    localStorage.setItem(
-      'gitsight-bookmarks',
-      JSON.stringify(bookmarks),
-    )
+    localStorage.setItem('gitsight-bookmarks', JSON.stringify(bookmarks))
   }, [bookmarks])
 
   const toggleBookmark = (repo: Repository) => {
@@ -1137,6 +1064,10 @@ export default function App() {
 
   const isBookmarked = (repo: Repository) =>
     bookmarks.some(item => item.id === repo.id)
+
+  /* =========================================================
+     SEARCH REPOSITORIES
+  ========================================================= */
 
   const searchRepositories = async (
     event?: FormEvent<HTMLFormElement>,
@@ -1170,6 +1101,10 @@ export default function App() {
     }
   }
 
+  /* =========================================================
+     LOAD REPOSITORY INSIGHTS
+  ========================================================= */
+
   const loadRepositoryInsights = async (repo: Repository) => {
     setSelectedRepo(repo)
     setPage('dashboard')
@@ -1197,9 +1132,6 @@ export default function App() {
     )
       .then(setCommits)
       .catch(err => setActivityError(getErrorMessage(err)))
-
-    // Retrieve up to 100 contributors for a larger sample
-    // in the contributor dependency analysis.
 
     const contributorPromise = fetchGitHub<Contributor[]>(
       `${API}/repos/${repo.full_name}/contributors?per_page=100`,
@@ -1231,6 +1163,61 @@ export default function App() {
     setActivityLoading(false)
   }
 
+  /* =========================================================
+     UNIVERSAL REPOSITORY ANALYZER
+  ========================================================= */
+
+  const analyzeDirectRepository = async (
+    event: FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault()
+
+    setDirectRepoError('')
+    setError('')
+
+    let repositoryName = ''
+
+    try {
+      repositoryName = normalizeRepositoryInput(directRepoInput)
+    } catch (err) {
+      setDirectRepoError(getErrorMessage(err))
+      return
+    }
+
+    setDirectRepoLoading(true)
+    setSelectedRepo(null)
+
+    try {
+      // Fetch repository details directly.
+      // This does not depend on search results.
+
+      const repo = await fetchGitHub<Repository>(
+        `${API}/repos/${repositoryName}`,
+      )
+
+      setDirectRepoInput('')
+      setRepositories(previous => {
+        const exists = previous.some(item => item.id === repo.id)
+
+        return exists
+          ? previous.map(item => item.id === repo.id ? repo : item)
+          : [repo, ...previous]
+      })
+
+      // Load the same analysis dashboard used by search results.
+
+      await loadRepositoryInsights(repo)
+    } catch (err) {
+      setDirectRepoError(getErrorMessage(err))
+    } finally {
+      setDirectRepoLoading(false)
+    }
+  }
+
+  /* =========================================================
+     REPOSITORY COMPARISON
+  ========================================================= */
+
   const compareRepositories = async (
     event: FormEvent<HTMLFormElement>,
   ) => {
@@ -1246,28 +1233,32 @@ export default function App() {
     setComparison(null)
 
     const normalize = (value: string) =>
-      value.trim().replace(/^\/|\/$/g, '')
+      normalizeRepositoryInput(value)
 
     try {
-      const [first, second] = await Promise.all([
-        fetchGitHub<Repository>(
-          `${API}/repos/${normalize(compareOne)}`,
-        ),
+      const [firstName, secondName] = [
+        normalize(compareOne),
+        normalize(compareTwo),
+      ]
 
-        fetchGitHub<Repository>(
-          `${API}/repos/${normalize(compareTwo)}`,
-        ),
+      const [first, second] = await Promise.all([
+        fetchGitHub<Repository>(`${API}/repos/${firstName}`),
+        fetchGitHub<Repository>(`${API}/repos/${secondName}`),
       ])
 
       setComparison([first, second])
     } catch (err) {
       setCompareError(
-        `${getErrorMessage(err)} Use the format owner/repository.`,
+        `${getErrorMessage(err)} Use owner/repository or a GitHub repository URL.`,
       )
     } finally {
       setCompareLoading(false)
     }
   }
+
+  /* =========================================================
+     DASHBOARD DATA
+  ========================================================= */
 
   const totalStars = repositories.reduce(
     (total, repo) => total + repo.stargazers_count,
@@ -1285,10 +1276,9 @@ export default function App() {
   )
 
   const chartData = repositories.slice(0, 7).map(repo => ({
-    name:
-      repo.name.length > 13
-        ? `${repo.name.slice(0, 13)}...`
-        : repo.name,
+    name: repo.name.length > 13
+      ? `${repo.name.slice(0, 13)}...`
+      : repo.name,
     stars: repo.stargazers_count,
     forks: repo.forks_count,
   }))
@@ -1313,22 +1303,14 @@ export default function App() {
   })
 
   const navigation = [
-    {
-      id: 'dashboard' as Page,
-      label: 'Dashboard',
-      icon: LayoutDashboard,
-    },
-    {
-      id: 'bookmarks' as Page,
-      label: 'Bookmarks',
-      icon: Bookmark,
-    },
-    {
-      id: 'compare' as Page,
-      label: 'Compare',
-      icon: GitPullRequest,
-    },
+    { id: 'dashboard' as Page, label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'bookmarks' as Page, label: 'Bookmarks', icon: Bookmark },
+    { id: 'compare' as Page, label: 'Compare', icon: GitPullRequest },
   ]
+
+  /* =========================================================
+     RENDER
+  ========================================================= */
 
   return (
     <div className="min-h-screen bg-[#080d1a] text-white">
@@ -1343,10 +1325,7 @@ export default function App() {
             </div>
 
             <div>
-              <h1 className="text-xl font-bold tracking-tight">
-                GitSight
-              </h1>
-
+              <h1 className="text-xl font-bold tracking-tight">GitSight</h1>
               <p className="text-[10px] uppercase tracking-[2px] text-slate-500">
                 Repository intelligence
               </p>
@@ -1378,12 +1357,11 @@ export default function App() {
                     <Icon size={18} />
                     {item.label}
 
-                    {item.id === 'bookmarks' &&
-                      bookmarks.length > 0 && (
-                        <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-xs">
-                          {bookmarks.length}
-                        </span>
-                      )}
+                    {item.id === 'bookmarks' && bookmarks.length > 0 && (
+                      <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-xs">
+                        {bookmarks.length}
+                      </span>
+                    )}
                   </button>
                 )
               })}
@@ -1393,9 +1371,7 @@ export default function App() {
           <div className="mt-auto rounded-2xl border border-indigo-400/20 bg-indigo-500/10 p-4">
             <div className="flex items-center gap-2 text-indigo-300">
               <Activity size={17} />
-              <span className="text-sm font-semibold">
-                GitSight Insights
-              </span>
+              <span className="text-sm font-semibold">GitSight Insights</span>
             </div>
 
             <p className="mt-3 text-xs leading-5 text-slate-400">
@@ -1441,67 +1417,170 @@ export default function App() {
             </a>
           </header>
 
-          {/* SEARCH */}
-
-          {page === 'dashboard' && (
-            <form
-              onSubmit={searchRepositories}
-              className="mb-8 flex flex-col gap-3 rounded-2xl border border-white/10 bg-slate-900 p-3 sm:flex-row"
-            >
-              <div className="flex flex-1 items-center gap-3 px-3">
-                <Search
-                  size={20}
-                  className="shrink-0 text-slate-500"
-                />
-
-                <input
-                  value={query}
-                  onChange={event => setQuery(event.target.value)}
-                  placeholder="Search GitHub repositories... e.g. machine learning"
-                  className="w-full bg-transparent py-2 text-sm text-white outline-none placeholder:text-slate-500"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold transition hover:bg-indigo-500 disabled:opacity-50"
-              >
-                {loading ? (
-                  <Loader2 size={17} className="animate-spin" />
-                ) : (
-                  <Search size={17} />
-                )}
-
-                {loading ? 'Searching...' : 'Search'}
-              </button>
-            </form>
-          )}
-
-          {/* ERROR MESSAGE */}
-
-          {error && page === 'dashboard' && (
-            <div className="mb-6 flex items-center justify-between rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
-              {error}
-
-              <button
-                onClick={() => setError('')}
-                aria-label="Dismiss error"
-              >
-                <X size={17} />
-              </button>
-            </div>
-          )}
-
           {/* DASHBOARD */}
 
           {page === 'dashboard' && (
             <>
+              {/* SEARCH REPOSITORIES */}
+
+              <form
+                onSubmit={searchRepositories}
+                className="mb-5 flex flex-col gap-3 rounded-2xl border border-white/10 bg-slate-900 p-3 sm:flex-row"
+              >
+                <div className="flex flex-1 items-center gap-3 px-3">
+                  <Search size={20} className="shrink-0 text-slate-500" />
+
+                  <input
+                    value={query}
+                    onChange={event => setQuery(event.target.value)}
+                    placeholder="Search GitHub repositories... e.g. machine learning"
+                    className="w-full bg-transparent py-2 text-sm text-white outline-none placeholder:text-slate-500"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold transition hover:bg-indigo-500 disabled:opacity-50"
+                >
+                  {loading
+                    ? <Loader2 size={17} className="animate-spin" />
+                    : <Search size={17} />}
+
+                  {loading ? 'Searching...' : 'Search'}
+                </button>
+              </form>
+
+              {/* NEW: UNIVERSAL REPOSITORY ANALYZER */}
+
+              <section className="mb-8 overflow-hidden rounded-2xl border border-indigo-400/30 bg-gradient-to-br from-[#182345] via-[#111c30] to-[#111827] p-5 sm:p-7">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 text-cyan-300">
+                      <Link2 size={20} />
+                      <span className="text-xs font-bold uppercase tracking-[2px]">
+                        Universal Repository Analyzer
+                      </span>
+                    </div>
+
+                    <h2 className="mt-3 text-xl font-bold sm:text-2xl">
+                      Analyze any public GitHub repository
+                    </h2>
+
+                    <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
+                      You are not restricted to search results anymore.
+                      Paste any public GitHub repository URL or enter its
+                      owner/repository name to generate a complete analysis.
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/10 p-3">
+                    <Code2 size={25} className="text-cyan-300" />
+                  </div>
+                </div>
+
+                <form
+                  onSubmit={analyzeDirectRepository}
+                  className="mt-6"
+                >
+                  <label className="mb-2 block text-xs font-medium text-slate-300">
+                    GitHub repository URL or name
+                  </label>
+
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <div className="flex flex-1 items-center gap-3 rounded-xl border border-white/10 bg-[#080d1a]/80 px-4">
+                      <Link2 size={18} className="shrink-0 text-slate-500" />
+
+                      <input
+                        value={directRepoInput}
+                        onChange={event => {
+                          setDirectRepoInput(event.target.value)
+                          setDirectRepoError('')
+                        }}
+                        placeholder="https://github.com/facebook/react"
+                        className="w-full bg-transparent py-4 text-sm text-white outline-none placeholder:text-slate-500"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={directRepoLoading}
+                      className="flex items-center justify-center gap-2 rounded-xl bg-cyan-600 px-6 py-4 text-sm font-bold text-white transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {directRepoLoading ? (
+                        <>
+                          <Loader2 size={18} className="animate-spin" />
+                          Analyzing...
+                        </>
+                      ) : (
+                        <>
+                          <Activity size={18} />
+                          Analyze Repository
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {directRepoError && (
+                    <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-300">
+                      <AlertTriangle size={17} className="mt-0.5 shrink-0" />
+                      <p>{directRepoError}</p>
+                    </div>
+                  )}
+                </form>
+
+                <div className="mt-5">
+                  <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Try an example
+                  </p>
+
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      'facebook/react',
+                      'tensorflow/tensorflow',
+                      'microsoft/vscode',
+                      'vercel/next.js',
+                    ].map(example => (
+                      <button
+                        key={example}
+                        type="button"
+                        onClick={() => {
+                          setDirectRepoInput(example)
+                          setDirectRepoError('')
+                        }}
+                        className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-slate-300 transition hover:border-cyan-400/40 hover:text-cyan-300"
+                      >
+                        {example}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-5 flex items-center gap-2 border-t border-white/10 pt-4 text-[11px] text-slate-500">
+                  <ShieldCheck size={14} className="text-emerald-400" />
+                  Supports publicly accessible GitHub repositories.
+                </div>
+              </section>
+
+              {/* GENERAL ERROR */}
+
+              {error && (
+                <div className="mb-6 flex items-center justify-between rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300">
+                  {error}
+
+                  <button onClick={() => setError('')} aria-label="Dismiss error">
+                    <X size={17} />
+                  </button>
+                </div>
+              )}
+
+              {/* DASHBOARD STATISTICS */}
+
               <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
                   title="Repositories Found"
                   value={formatNumber(repositories.length)}
-                  subtitle="Matching your search"
+                  subtitle="Repositories in your current collection"
                   icon={Code2}
                 />
 
@@ -1532,12 +1611,9 @@ export default function App() {
               <section className="mb-8 rounded-2xl border border-white/10 bg-slate-900 p-5 sm:p-7">
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-semibold">
-                      Repository Analytics
-                    </h2>
-
+                    <h2 className="text-lg font-semibold">Repository Analytics</h2>
                     <p className="mt-1 text-xs text-slate-500">
-                      Stars and forks across your search results
+                      Stars and forks across your displayed repositories
                     </p>
                   </div>
 
@@ -1557,38 +1633,20 @@ export default function App() {
                 <div className="h-72 w-full">
                   {repositories.length > 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart
-                        data={chartData}
-                        margin={{
-                          top: 10,
-                          right: 10,
-                          left: -15,
-                          bottom: 5,
-                        }}
-                      >
-                        <CartesianGrid
-                          strokeDasharray="3 3"
-                          stroke="#263247"
-                          vertical={false}
-                        />
+                      <BarChart data={chartData} margin={{ top: 10, right: 10, left: -15, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#263247" vertical={false} />
 
                         <XAxis
                           dataKey="name"
                           stroke="#64748b"
-                          tick={{
-                            fill: '#94a3b8',
-                            fontSize: 11,
-                          }}
+                          tick={{ fill: '#94a3b8', fontSize: 11 }}
                           axisLine={false}
                           tickLine={false}
                         />
 
                         <YAxis
                           stroke="#64748b"
-                          tick={{
-                            fill: '#94a3b8',
-                            fontSize: 11,
-                          }}
+                          tick={{ fill: '#94a3b8', fontSize: 11 }}
                           axisLine={false}
                           tickLine={false}
                         />
@@ -1602,28 +1660,15 @@ export default function App() {
                           }}
                         />
 
-                        <Bar
-                          dataKey="stars"
-                          fill="#818cf8"
-                          radius={[5, 5, 0, 0]}
-                        />
-
-                        <Bar
-                          dataKey="forks"
-                          fill="#22d3ee"
-                          radius={[5, 5, 0, 0]}
-                        />
+                        <Bar dataKey="stars" fill="#818cf8" radius={[5, 5, 0, 0]} />
+                        <Bar dataKey="forks" fill="#22d3ee" radius={[5, 5, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   ) : (
                     <div className="flex h-full flex-col items-center justify-center text-center">
-                      <BarChart3
-                        size={35}
-                        className="text-slate-600"
-                      />
-
+                      <BarChart3 size={35} className="text-slate-600" />
                       <p className="mt-3 text-sm text-slate-400">
-                        Search repositories to generate analytics.
+                        Search or analyze repositories to generate analytics.
                       </p>
                     </div>
                   )}
@@ -1635,10 +1680,7 @@ export default function App() {
               <section>
                 <div className="mb-5 flex items-center justify-between">
                   <div>
-                    <h2 className="text-xl font-semibold">
-                      Explore Repositories
-                    </h2>
-
+                    <h2 className="text-xl font-semibold">Explore Repositories</h2>
                     <p className="mt-1 text-xs text-slate-500">
                       {repositories.length} repositories displayed
                     </p>
@@ -1650,6 +1692,7 @@ export default function App() {
                       setQuery('')
                       setError('')
                       setSelectedRepo(null)
+                      setDirectRepoError('')
                     }}
                     className="flex items-center gap-2 text-xs text-slate-400 hover:text-white"
                   >
@@ -1672,21 +1715,15 @@ export default function App() {
                   </div>
                 ) : (
                   <div className="rounded-2xl border border-dashed border-white/10 bg-slate-900/50 px-6 py-16 text-center">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/10">
-                      <Search
-                        size={25}
-                        className="text-indigo-400"
-                      />
-                    </div>
+                    <Search size={35} className="mx-auto text-indigo-400" />
 
                     <h3 className="mt-5 text-lg font-semibold">
                       Start exploring GitHub
                     </h3>
 
                     <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-                      Search for any technology, programming language or
-                      project to discover repositories and analyze their
-                      performance.
+                      Search for repositories or paste a direct GitHub
+                      repository URL into the Universal Repository Analyzer.
                     </p>
                   </div>
                 )}
@@ -1707,8 +1744,7 @@ export default function App() {
                       </h2>
 
                       <p className="mt-2 text-sm text-slate-400">
-                        {selectedRepo.description ||
-                          'No description available.'}
+                        {selectedRepo.description || 'No description available.'}
                       </p>
                     </div>
 
@@ -1725,52 +1761,22 @@ export default function App() {
 
                   <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
                     {[
-                      {
-                        label: 'Stars',
-                        value: formatNumber(selectedRepo.stargazers_count),
-                        icon: Star,
-                      },
-                      {
-                        label: 'Forks',
-                        value: formatNumber(selectedRepo.forks_count),
-                        icon: GitFork,
-                      },
-                      {
-                        label: 'Watchers',
-                        value: formatNumber(selectedRepo.watchers_count),
-                        icon: Users,
-                      },
-                      {
-                        label: 'Open Issues',
-                        value: formatNumber(selectedRepo.open_issues_count),
-                        icon: CircleDot,
-                      },
+                      { label: 'Stars', value: formatNumber(selectedRepo.stargazers_count), icon: Star },
+                      { label: 'Forks', value: formatNumber(selectedRepo.forks_count), icon: GitFork },
+                      { label: 'Watchers', value: formatNumber(selectedRepo.watchers_count), icon: Users },
+                      { label: 'Open Issues', value: formatNumber(selectedRepo.open_issues_count), icon: CircleDot },
                     ].map(stat => {
                       const Icon = stat.icon
 
                       return (
-                        <div
-                          key={stat.label}
-                          className="rounded-xl bg-[#111c30] p-4"
-                        >
-                          <Icon
-                            size={17}
-                            className="text-indigo-400"
-                          />
-
-                          <p className="mt-3 text-xl font-bold">
-                            {stat.value}
-                          </p>
-
-                          <p className="mt-1 text-xs text-slate-500">
-                            {stat.label}
-                          </p>
+                        <div key={stat.label} className="rounded-xl bg-[#111c30] p-4">
+                          <Icon size={17} className="text-indigo-400" />
+                          <p className="mt-3 text-xl font-bold">{stat.value}</p>
+                          <p className="mt-1 text-xs text-slate-500">{stat.label}</p>
                         </div>
                       )
                     })}
                   </div>
-
-                  {/* FEATURE 1: HEALTH SCORE */}
 
                   <HealthScore
                     repo={selectedRepo}
@@ -1778,8 +1784,6 @@ export default function App() {
                     contributors={contributors}
                     loading={activityLoading}
                   />
-
-                  {/* FEATURE 2: RISK ANALYSIS */}
 
                   <RepositoryRiskAnalysis
                     repo={selectedRepo}
@@ -1794,10 +1798,7 @@ export default function App() {
                     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <h3 className="flex items-center gap-2 font-semibold">
-                          <Code2
-                            size={18}
-                            className="text-indigo-400"
-                          />
+                          <Code2 size={18} className="text-indigo-400" />
                           Language Distribution
                         </h3>
 
@@ -1815,23 +1816,15 @@ export default function App() {
 
                     {languageLoading ? (
                       <div className="flex h-48 items-center justify-center gap-3 text-sm text-slate-400">
-                        <Loader2
-                          size={19}
-                          className="animate-spin text-indigo-400"
-                        />
+                        <Loader2 size={19} className="animate-spin text-indigo-400" />
                         Loading language statistics...
                       </div>
                     ) : languageError ? (
-                      <p className="py-8 text-sm text-amber-400">
-                        {languageError}
-                      </p>
+                      <p className="py-8 text-sm text-amber-400">{languageError}</p>
                     ) : languageData.length > 0 ? (
                       <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-2">
                         <div className="h-64 min-w-0">
-                          <ResponsiveContainer
-                            width="100%"
-                            height="100%"
-                          >
+                          <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
                               <Pie
                                 data={languageData}
@@ -1846,19 +1839,13 @@ export default function App() {
                                 {languageData.map((item, index) => (
                                   <Cell
                                     key={item.name}
-                                    fill={
-                                      LANGUAGE_COLORS[
-                                        index % LANGUAGE_COLORS.length
-                                      ]
-                                    }
+                                    fill={LANGUAGE_COLORS[index % LANGUAGE_COLORS.length]}
                                   />
                                 ))}
                               </Pie>
 
                               <Tooltip
-                                formatter={value =>
-                                  `${formatNumber(Number(value))} bytes`
-                                }
+                                formatter={value => `${formatNumber(Number(value))} bytes`}
                                 contentStyle={{
                                   backgroundColor: '#111827',
                                   border: '1px solid #334155',
@@ -1868,10 +1855,7 @@ export default function App() {
                               />
 
                               <Legend
-                                wrapperStyle={{
-                                  color: '#cbd5e1',
-                                  fontSize: '12px',
-                                }}
+                                wrapperStyle={{ color: '#cbd5e1', fontSize: '12px' }}
                               />
                             </PieChart>
                           </ResponsiveContainer>
@@ -1885,10 +1869,7 @@ export default function App() {
                                   <span
                                     className="h-2.5 w-2.5 rounded-full"
                                     style={{
-                                      backgroundColor:
-                                        LANGUAGE_COLORS[
-                                          index % LANGUAGE_COLORS.length
-                                        ],
+                                      backgroundColor: LANGUAGE_COLORS[index % LANGUAGE_COLORS.length],
                                     }}
                                   />
                                   {item.name}
@@ -1904,10 +1885,7 @@ export default function App() {
                                   className="h-full rounded-full"
                                   style={{
                                     width: `${item.percentage}%`,
-                                    backgroundColor:
-                                      LANGUAGE_COLORS[
-                                        index % LANGUAGE_COLORS.length
-                                      ],
+                                    backgroundColor: LANGUAGE_COLORS[index % LANGUAGE_COLORS.length],
                                   }}
                                 />
                               </div>
@@ -1931,10 +1909,7 @@ export default function App() {
                   <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <div>
                       <h3 className="mb-4 flex items-center gap-2 font-semibold">
-                        <GitCommit
-                          size={18}
-                          className="text-indigo-400"
-                        />
+                        <GitCommit size={18} className="text-indigo-400" />
                         Recent Commits
                       </h3>
 
@@ -1955,12 +1930,9 @@ export default function App() {
                               </p>
 
                               <p className="mt-2 text-xs text-slate-500">
-                                {commit.commit.author?.name ||
-                                  'Unknown author'}
+                                {commit.commit.author?.name || 'Unknown author'}
                                 {' · '}
-                                {formatDate(
-                                  commit.commit.author?.date || '',
-                                )}
+                                {formatDate(commit.commit.author?.date || '')}
                               </p>
                             </a>
                           ))}
@@ -1974,10 +1946,7 @@ export default function App() {
 
                     <div>
                       <h3 className="mb-4 flex items-center gap-2 font-semibold">
-                        <Users
-                          size={18}
-                          className="text-indigo-400"
-                        />
+                        <Users size={18} className="text-indigo-400" />
                         Top Contributors
                       </h3>
 
@@ -2023,10 +1992,7 @@ export default function App() {
 
                   <div className="mt-8">
                     <h3 className="mb-4 flex items-center gap-2 font-semibold">
-                      <TrendingUp
-                        size={18}
-                        className="text-indigo-400"
-                      />
+                      <TrendingUp size={18} className="text-indigo-400" />
                       Weekly Commit Activity
                     </h3>
 
@@ -2034,37 +2000,22 @@ export default function App() {
                       <Loader2 className="animate-spin text-indigo-400" />
                     ) : weeklyActivity.length > 0 ? (
                       <div className="h-56 rounded-xl bg-[#111c30] p-3">
-                        <ResponsiveContainer
-                          width="100%"
-                          height="100%"
-                        >
+                        <ResponsiveContainer width="100%" height="100%">
                           <BarChart data={weeklyActivity}>
-                            <CartesianGrid
-                              strokeDasharray="3 3"
-                              stroke="#263247"
-                              vertical={false}
-                            />
+                            <CartesianGrid strokeDasharray="3 3" stroke="#263247" vertical={false} />
 
                             <XAxis
                               dataKey="week"
                               tickFormatter={(value: number) =>
-                                formatDate(
-                                  new Date(value * 1000).toISOString(),
-                                )
+                                formatDate(new Date(value * 1000).toISOString())
                               }
                               stroke="#64748b"
-                              tick={{
-                                fill: '#94a3b8',
-                                fontSize: 10,
-                              }}
+                              tick={{ fill: '#94a3b8', fontSize: 10 }}
                             />
 
                             <YAxis
                               stroke="#64748b"
-                              tick={{
-                                fill: '#94a3b8',
-                                fontSize: 10,
-                              }}
+                              tick={{ fill: '#94a3b8', fontSize: 10 }}
                             />
 
                             <Tooltip
@@ -2075,11 +2026,7 @@ export default function App() {
                               }}
                             />
 
-                            <Bar
-                              dataKey="total"
-                              fill="#818cf8"
-                              radius={[5, 5, 0, 0]}
-                            />
+                            <Bar dataKey="total" fill="#818cf8" radius={[5, 5, 0, 0]} />
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
@@ -2100,21 +2047,12 @@ export default function App() {
 
                   <div className="mt-6 flex flex-wrap gap-4 border-t border-white/10 pt-5 text-xs text-slate-400">
                     <span>
-                      Primary language:{' '}
-                      {selectedRepo.language || 'Not specified'}
+                      Primary language: {selectedRepo.language || 'Not specified'}
                     </span>
 
-                    <span>
-                      Created: {formatDate(selectedRepo.created_at)}
-                    </span>
-
-                    <span>
-                      Last updated: {formatDate(selectedRepo.updated_at)}
-                    </span>
-
-                    <span>
-                      Size: {formatNumber(selectedRepo.size)} KB
-                    </span>
+                    <span>Created: {formatDate(selectedRepo.created_at)}</span>
+                    <span>Last updated: {formatDate(selectedRepo.updated_at)}</span>
+                    <span>Size: {formatNumber(selectedRepo.size)} KB</span>
                   </div>
 
                   <a
@@ -2137,10 +2075,7 @@ export default function App() {
             <section>
               <div className="mb-6 flex items-center justify-between">
                 <div>
-                  <h2 className="text-xl font-semibold">
-                    Your Collection
-                  </h2>
-
+                  <h2 className="text-xl font-semibold">Your Collection</h2>
                   <p className="mt-1 text-sm text-slate-500">
                     {bookmarks.length} saved repositories
                   </p>
@@ -2180,14 +2115,9 @@ export default function App() {
                 </div>
               ) : (
                 <div className="rounded-2xl border border-dashed border-white/10 bg-slate-900/50 px-6 py-16 text-center">
-                  <Bookmark
-                    size={35}
-                    className="mx-auto text-slate-600"
-                  />
+                  <Bookmark size={35} className="mx-auto text-slate-600" />
 
-                  <h3 className="mt-5 text-lg font-semibold">
-                    No bookmarks yet
-                  </h3>
+                  <h3 className="mt-5 text-lg font-semibold">No bookmarks yet</h3>
 
                   <p className="mt-2 text-sm text-slate-500">
                     Save interesting repositories from your dashboard.
@@ -2212,15 +2142,12 @@ export default function App() {
                 <div className="mb-7">
                   <div className="mb-3 flex items-center gap-2 text-indigo-400">
                     <GitPullRequest size={20} />
-
                     <span className="text-xs font-semibold uppercase tracking-[2px]">
                       Comparative analysis
                     </span>
                   </div>
 
-                  <h2 className="text-2xl font-bold">
-                    Compare two repositories
-                  </h2>
+                  <h2 className="text-2xl font-bold">Compare two repositories</h2>
 
                   <p className="mt-2 text-sm text-slate-400">
                     Analyze popularity, community engagement and project size.
@@ -2236,9 +2163,7 @@ export default function App() {
 
                       <input
                         value={compareOne}
-                        onChange={event =>
-                          setCompareOne(event.target.value)
-                        }
+                        onChange={event => setCompareOne(event.target.value)}
                         placeholder="e.g. facebook/react"
                         className="w-full rounded-xl border border-white/10 bg-[#111c30] px-4 py-3 text-sm outline-none transition focus:border-indigo-500"
                       />
@@ -2251,9 +2176,7 @@ export default function App() {
 
                       <input
                         value={compareTwo}
-                        onChange={event =>
-                          setCompareTwo(event.target.value)
-                        }
+                        onChange={event => setCompareTwo(event.target.value)}
                         placeholder="e.g. vuejs/core"
                         className="w-full rounded-xl border border-white/10 bg-[#111c30] px-4 py-3 text-sm outline-none transition focus:border-indigo-500"
                       />
@@ -2261,7 +2184,7 @@ export default function App() {
                   </div>
 
                   <p className="mt-3 text-xs text-slate-500">
-                    Enter repository names using owner/repository format.
+                    Enter owner/repository or a complete GitHub repository URL.
                   </p>
 
                   <button
@@ -2269,25 +2192,16 @@ export default function App() {
                     disabled={compareLoading}
                     className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold transition hover:bg-indigo-500 disabled:opacity-50"
                   >
-                    {compareLoading ? (
-                      <Loader2
-                        size={17}
-                        className="animate-spin"
-                      />
-                    ) : (
-                      <BarChart3 size={17} />
-                    )}
-
                     {compareLoading
-                      ? 'Analyzing...'
-                      : 'Compare repositories'}
+                      ? <Loader2 size={17} className="animate-spin" />
+                      : <BarChart3 size={17} />}
+
+                    {compareLoading ? 'Analyzing...' : 'Compare repositories'}
                   </button>
                 </form>
 
                 {compareError && (
-                  <p className="mt-4 text-sm text-red-400">
-                    {compareError}
-                  </p>
+                  <p className="mt-4 text-sm text-red-400">{compareError}</p>
                 )}
               </div>
 
@@ -2297,10 +2211,7 @@ export default function App() {
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     {comparison.map(repo => (
-                      <div
-                        key={repo.id}
-                        className="rounded-2xl border border-white/10 bg-slate-900 p-6"
-                      >
+                      <div key={repo.id} className="rounded-2xl border border-white/10 bg-slate-900 p-6">
                         <div className="flex items-center gap-3">
                           <img
                             src={repo.owner.avatar_url}
@@ -2309,13 +2220,8 @@ export default function App() {
                           />
 
                           <div className="min-w-0">
-                            <h3 className="truncate text-lg font-bold">
-                              {repo.name}
-                            </h3>
-
-                            <p className="truncate text-xs text-slate-500">
-                              {repo.full_name}
-                            </p>
+                            <h3 className="truncate text-lg font-bold">{repo.name}</h3>
+                            <p className="truncate text-xs text-slate-500">{repo.full_name}</p>
                           </div>
                         </div>
 
@@ -2336,14 +2242,9 @@ export default function App() {
                     ))}
                   </div>
 
-                  {/* COMPARISON TABLE */}
-
                   <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900">
                     <div className="border-b border-white/10 p-5">
-                      <h3 className="font-semibold">
-                        Performance comparison
-                      </h3>
-
+                      <h3 className="font-semibold">Performance comparison</h3>
                       <p className="mt-1 text-xs text-slate-500">
                         Live repository statistics from GitHub
                       </p>
@@ -2354,12 +2255,8 @@ export default function App() {
                         <thead className="bg-[#111c30] text-xs text-slate-400">
                           <tr>
                             <th className="px-5 py-4">Metric</th>
-                            <th className="px-5 py-4">
-                              {comparison[0].name}
-                            </th>
-                            <th className="px-5 py-4">
-                              {comparison[1].name}
-                            </th>
+                            <th className="px-5 py-4">{comparison[0].name}</th>
+                            <th className="px-5 py-4">{comparison[1].name}</th>
                             <th className="px-5 py-4">Leading</th>
                           </tr>
                         </thead>
@@ -2412,10 +2309,7 @@ export default function App() {
                                 : 'Tie'
 
                             return (
-                              <tr
-                                key={metric.name}
-                                className="border-t border-white/5"
-                              >
+                              <tr key={metric.name} className="border-t border-white/5">
                                 <td className="px-5 py-4 text-slate-400">
                                   {metric.name}
                                 </td>
@@ -2430,10 +2324,7 @@ export default function App() {
 
                                 <td className="px-5 py-4">
                                   <span className="inline-flex items-center gap-1 text-xs text-emerald-400">
-                                    {leader !== 'Tie' && (
-                                      <Check size={13} />
-                                    )}
-
+                                    {leader !== 'Tie' && <Check size={13} />}
                                     {leader}
                                   </span>
                                 </td>
@@ -2449,18 +2340,12 @@ export default function App() {
 
               {!comparison && (
                 <div className="rounded-2xl border border-dashed border-white/10 bg-slate-900/50 px-6 py-14 text-center">
-                  <BarChart3
-                    size={35}
-                    className="mx-auto text-slate-600"
-                  />
+                  <BarChart3 size={35} className="mx-auto text-slate-600" />
 
-                  <h3 className="mt-5 text-lg font-semibold">
-                    Ready to compare?
-                  </h3>
+                  <h3 className="mt-5 text-lg font-semibold">Ready to compare?</h3>
 
                   <p className="mt-2 text-sm text-slate-500">
-                    Enter two GitHub repositories above to generate a
-                    comparative analysis.
+                    Enter two GitHub repositories above to generate a comparative analysis.
                   </p>
                 </div>
               )}
@@ -2470,9 +2355,7 @@ export default function App() {
           {/* FOOTER */}
 
           <footer className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-600">
-            <p>
-              GitSight · GitHub Repository Intelligence Platform
-            </p>
+            <p>GitSight · GitHub Repository Intelligence Platform</p>
 
             <p className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
