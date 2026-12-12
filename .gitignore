@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+backend/node_modules/
 
 # Production build
 dist/
@@ -7,10 +8,10 @@ build/
 
 # Environment variables and secrets
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
 
 # Logs
 logs/
@@ -40,3 +41,6 @@ coverage/
 # Temporary files
 *.tmp
 *.temp
+
+# TypeScript build information
+*.tsbuildinfo
