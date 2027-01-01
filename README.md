@@ -33,34 +33,34 @@ Whether you're exploring open-source projects, evaluating repositories or studyi
 
 More than repository statistics. A deeper perspective on open-source development.
 
-🚀 Key Features
-🔍 01. Repository Discovery
-Explore public GitHub repositories through an intuitive search experience.
+🚀Key Features
+01. Repository Discovery :
+a. Explore public GitHub repositories through an intuitive search experience.
+b. Search repositories using keywords and technologies.
+c. Retrieve repository information directly from GitHub.
+d. Explore stars, forks, open issues and programming languages.
+e. Access original repositories through GitHub links.
+f. Discover repositories based on popularity.
 
-Search repositories using keywords and technologies.
-Retrieve repository information directly from GitHub.
-Explore stars, forks, open issues and programming languages.
-Access original repositories through GitHub links.
-Discover repositories based on popularity.
-📊 02. Interactive Analytics Dashboard
-Transform repository information into an accessible visual experience.
+02. Interactive Analytics Dashboard : 
+a. Transform repository information into an accessible visual experience.
+b. Centralized repository statistics.
+c. Aggregate stars, forks and open issues.
+d. Interactive charts and visual comparisons.
+e. Repository-level metrics.
+f. Structured development insights.
 
-Centralized repository statistics.
-Aggregate stars, forks and open issues.
-Interactive charts and visual comparisons.
-Repository-level metrics.
-Structured development insights.
-🛡️ 03. Repository Health Intelligence
-GitSight implements a heuristic-based Repository Health Score to evaluate repository activity and maintenance signals.
+03. Repository Health Intelligence : 
+a. GitSight implements a heuristic-based Repository Health Score to evaluate repository activity and maintenance signals.
+b. Evaluation Category	Weight
+   Development Activity	 30%
+  Community Engagement   20%
+Issue Management	       25%
+Project Maintenance    	25%
+Total	                  100%
 
-Evaluation Category	Weight
-Development Activity	30%
-Community Engagement	20%
-Issue Management	25%
-Project Maintenance	25%
-Total	100%
+
 Health analysis includes:
-
 Overall health score out of 100.
 Individual category scores.
 Visual health indicators.
@@ -68,27 +68,27 @@ Health status classification.
 Automated recommendations based on evaluated signals.
 Note: This is a GitSight-defined heuristic model, not an official GitHub rating or a comprehensive assessment of software quality.
 
-💻 04. Programming Language Intelligence
-Understand the technology composition of repositories.
-
-Retrieve programming language statistics.
-Calculate language distribution percentages.
-Interactive language visualizations.
-Identify primary programming languages.
+ 04. Programming Language Intelligence : 
+a. Understand the technology composition of repositories.
+b. Retrieve programming language statistics.
+c. Calculate language distribution percentages.
+d. Interactive language visualizations.
+e. Identify primary programming languages.
 Compare language composition.
-📈 05. Development Activity Analytics
-Explore how repositories evolve through their development activity.
 
-Recent commit history.
-Contributor information.
-Contributor activity statistics.
-Weekly commit activity.
-Development activity visualizations.
-⚖️ 06. Repository Comparison
-Compare two public GitHub repositories side by side.
+05. Development Activity Analytics
+a. Explore how repositories evolve through their development activity.
+b. Recent commit history.
+c. Contributor information.
+d. Contributor activity statistics.
+e. Weekly commit activity.
+f. Development activity visualizations.
 
-Comparison metrics include:
 
+
+06. Repository Comparison : 
+a.Compare two public GitHub repositories side by side.
+b.Comparison metrics include:
 Stars
 Forks
 Watchers
@@ -99,43 +99,47 @@ Example comparisons:
 facebook/react vs vuejs/core
 tensorflow/tensorflow vs pytorch/pytorch
 microsoft/TypeScript vs python/cpython
-📌 07. Bookmark Management
-Build a personalized collection of interesting repositories.
 
-Save repositories for future reference.
-Access saved repositories through a dedicated section.
-Remove individual bookmarks.
-Clear saved collections.
-Persist bookmarks using browser Local Storage.
-📉 08. Historical Repository Growth
-Go beyond current repository statistics and explore how repositories change over time.
+ 07. Bookmark Management:
+a.Build a personalized collection of interesting repositories.
+b.Save repositories for future reference.
+c.Access saved repositories through a dedicated section.
+d.Remove individual bookmarks.
+e.Clear saved collections.
+f.Persist bookmarks using browser Local Storage.
 
-GitSight introduces historical repository snapshots using backend-integrated database storage.
 
-Capture repository snapshots.
-Store historical repository metrics.
-Track changes in stars and forks.
-Monitor contributor count changes.
-Track open issue count changes.
-Visualize historical repository growth.
-Explore previously captured snapshots.
-⚡ 09. Intelligent API Caching
-GitSight incorporates a server-side caching mechanism to improve API efficiency.
+08. Historical Repository Growth: 
+a.Go beyond current repository statistics and explore how repositories change over time.
+b.GitSight introduces historical repository snapshots using backend-integrated database storage.
+c.Capture repository snapshots.
+d.Store historical repository metrics.
+e.Track changes in stars and forks.
+f.Monitor contributor count changes.
+g.Track open issue count changes.
+h.Visualize historical repository growth.
+i.Explore previously captured snapshots.
 
-Five-minute cache expiration.
-Cache successful GitHub GET requests.
-Reuse previously retrieved repository information.
-Monitor cache hits and misses.
-Calculate cache hit rate.
-Clear cached information when required.
-🔬 10. Issue & Pull Request Analytics
-Explore repository collaboration and maintenance signals.
+09. Intelligent API Caching :
 
-Repository issue analytics.
-Open and closed issue statistics.
-Pull request analytics.
-Merged and unmerged pull request statistics.
-Community contribution insights.
+a.GitSight incorporates a server-side caching mechanism to improve API efficiency.
+b.Five-minute cache expiration.
+c.Cache successful GitHub GET requests.
+d.Reuse previously retrieved repository information.
+e.Monitor cache hits and misses.
+f.Calculate cache hit rate.
+g.Clear cached information when required.
+
+
+10. Issue & Pull Request Analytics :
+    
+a.Explore repository collaboration and maintenance signals.
+b.Repository issue analytics.
+c.Open and closed issue statistics.
+d.Pull request analytics.
+e.Merged and unmerged pull request statistics.
+f.Community contribution insights.
+
 🏗️ System Architecture
 GitSight follows a full-stack architecture consisting of an interactive frontend, an Express backend, GitHub API integration and persistent database storage.
 
@@ -181,6 +185,7 @@ GitSight follows a full-stack architecture consisting of an interactive frontend
                           |
                           v
                       GITSIGHT UI
+                      
 Application Workflow
 A user searches for or selects a public GitHub repository.
 The frontend communicates with the GitSight backend.
@@ -189,7 +194,8 @@ The caching service checks whether previously retrieved information is available
 Repository data is processed by the relevant analytics services.
 Historical repository snapshots are stored in SQLite when captured.
 The frontend presents the resulting metrics through interactive dashboard components.
-🛠️ Technology Stack
+
+🛠️ Technology Stack :
 Layer	Technology	Purpose
 Frontend	React	Component-based UI
 Language	TypeScript	Type-safe development
@@ -205,6 +211,7 @@ ORM	Prisma	Database access
 API Integration	GitHub REST API	Repository information
 Testing	Vitest	Backend testing
 API Testing	Supertest	HTTP endpoint testing
+
 📂 Project Structure
 gitsight/
 │
@@ -316,9 +323,9 @@ Frontend:
 
 npm run build
 Backend:
-
 cd backend
 npm run build
+
 🔗 API Overview
 GitSight exposes REST endpoints for repository information, analytics, caching and historical snapshots.
 
@@ -341,12 +348,12 @@ Endpoint	Method	Purpose
 GitSight includes backend testing using Vitest and Supertest.
 
 Run the complete backend test suite:
-
 cd backend
 npm test
-Run tests in watch mode:
 
+Run tests in watch mode:
 npm run test:watch
+
 Current testing coverage includes:
 
 Root endpoint and health checks.
@@ -357,6 +364,8 @@ GitHub API rate-limit responses.
 Unexpected server errors.
 Search query validation.
 Pagination validation.
+
+
 💡 What Makes GitSight Different?
 Centralized Discovery
 
@@ -382,6 +391,7 @@ Comparative Analysis
 
 Evaluate repositories through multiple development and community metrics.
 
+
 🔮 Future Roadmap
 GitSight is actively evolving. Potential future improvements include:
 
@@ -405,6 +415,8 @@ Weekly commit activity depends on GitHub's statistics availability.
 Repository health scores are heuristic estimates, not definitive software-quality measurements.
 Bookmarks are stored locally in the browser and are not synchronized across devices.
 Historical growth analysis depends on the snapshots captured by GitSight over time.
+
+
 🤝 Contributing
 GitSight welcomes developers interested in open-source development, analytics, backend engineering, frontend development and improving developer tools.
 
