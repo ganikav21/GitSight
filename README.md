@@ -4,7 +4,7 @@
 
 ### GitHub Repository Intelligence & Analytics Platform
 
-\<img src="[https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&pause=1000&color=38BDF8&center=true&vCenter=true&width=700&lines=Discover+Repositories.;Analyze+Development+Activity.;Evaluate+Repository+Health.;Understand+Open-Source+Growth](https://readme-typing-svg.demolab.com?font=Fira+Code\&weight=600\&size=20\&pause=1000\&color=38BDF8\&center=true\&vCenter=true\&width=700\&lines=Discover+Repositories.;Analyze+Development+Activity.;Evaluate+Repository+Health.;Understand+Open-Source+Growth)." alt="Animated GitSight introduction" />
+\<img src="[https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&pause=1000&color=38BDF8&center=true&vCenter=true&width=700&lines=Discover+Repositories.;Analyze+Development+Activity.;Evaluate+Repository+Health.;Understand+Open-Source+Growth](https://readme-typing-svg.demolab.com?font=Fira+Code\&weight=600\&size=20\&pause=1000\&color=38BDF8\&center=true\&vCenter=true\&width=700\&lines=Discover+Repositories.;Analyze+Development+Activity.;Evaluate+Repository+Health.;Understand+Open-Source+Growth)" alt="Animated GitSight introduction" />
 
 \<br/>
 
@@ -15,22 +15,22 @@ Turning raw GitHub repository data into meaningful development intelligence.
 \<br/>
 
 \<a href="[https://github.com/ganikav21/gitsight](https://github.com/ganikav21/gitsight)">
-\<img src="[https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge\&logo=github)" />
+&#x20; \<img src="[https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge\&logo=github)" alt="GitHub Repository" />
 \</a>
 \<a href="[https://github.com/ganikav21/gitsight/issues](https://github.com/ganikav21/gitsight/issues)">
-\<img src="[https://img.shields.io/badge/Issues-Explore-blue?style=for-the-badge&logo=github](https://img.shields.io/badge/Issues-Explore-blue?style=for-the-badge\&logo=github)" />
+&#x20; \<img src="[https://img.shields.io/badge/Issues-Explore-blue?style=for-the-badge&logo=github](https://img.shields.io/badge/Issues-Explore-blue?style=for-the-badge\&logo=github)" alt="Explore Issues" />
 \</a>
 \<a href="[https://github.com/ganikav21/gitsight/blob/main/CONTRIBUTING.md](https://github.com/ganikav21/gitsight/blob/main/CONTRIBUTING.md)">
-\<img src="[https://img.shields.io/badge/Contributions-Welcome-brightgreen?style=for-the-badge](https://img.shields.io/badge/Contributions-Welcome-brightgreen?style=for-the-badge)" />
+&#x20; \<img src="[https://img.shields.io/badge/Contributions-Welcome-brightgreen?style=for-the-badge](https://img.shields.io/badge/Contributions-Welcome-brightgreen?style=for-the-badge)" alt="Contributions Welcome" />
 \</a>
 
 \<br/>\<br/>
 
-\<img src="[https://img.shields.io/badge/Frontend-React-61DAFB?style=flat-square&logo=react&logoColor=black](https://img.shields.io/badge/Frontend-React-61DAFB?style=flat-square\&logo=react\&logoColor=black)" />
-\<img src="[https://img.shields.io/badge/Backend-Express-000000?style=flat-square&logo=express](https://img.shields.io/badge/Backend-Express-000000?style=flat-square\&logo=express)" />
-\<img src="[https://img.shields.io/badge/Language-TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white](https://img.shields.io/badge/Language-TypeScript-3178C6?style=flat-square\&logo=typescript\&logoColor=white)" />
-\<img src="[https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white](https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square\&logo=sqlite\&logoColor=white)" />
-\<img src="[https://img.shields.io/badge/ORM-Prisma-2D3748?style=flat-square&logo=prisma](https://img.shields.io/badge/ORM-Prisma-2D3748?style=flat-square\&logo=prisma)" />
+\<img src="[https://img.shields.io/badge/Frontend-React-61DAFB?style=flat-square&logo=react&logoColor=black](https://img.shields.io/badge/Frontend-React-61DAFB?style=flat-square\&logo=react\&logoColor=black)" alt="React" />
+\<img src="[https://img.shields.io/badge/Backend-Express-000000?style=flat-square&logo=express](https://img.shields.io/badge/Backend-Express-000000?style=flat-square\&logo=express)" alt="Express" />
+\<img src="[https://img.shields.io/badge/Language-TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white](https://img.shields.io/badge/Language-TypeScript-3178C6?style=flat-square\&logo=typescript\&logoColor=white)" alt="TypeScript" />
+\<img src="[https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white](https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square\&logo=sqlite\&logoColor=white)" alt="SQLite" />
+\<img src="[https://img.shields.io/badge/ORM-Prisma-2D3748?style=flat-square&logo=prisma](https://img.shields.io/badge/ORM-Prisma-2D3748?style=flat-square\&logo=prisma)" alt="Prisma" />
 
 \<br/>\<br/>
 
@@ -282,23 +282,19 @@ gitsight/
 │   ├── src/
 │   │   ├── config/
 │   │   │   └── prisma.ts
-│   │   │
 │   │   ├── controllers/
 │   │   │   ├── health.controller.ts
 │   │   │   ├── repository.controller.ts
 │   │   │   ├── repository-snapshot.controller.ts
 │   │   │   └── cache.controller.ts
-│   │   │
 │   │   ├── routes/
 │   │   │   ├── health.routes.ts
 │   │   │   ├── repository.routes.ts
 │   │   │   ├── repository-snapshot.routes.ts
 │   │   │   └── cache.routes.ts
-│   │   │
 │   │   ├── services/
 │   │   │   ├── github.service.ts
 │   │   │   └── repository-snapshot.service.ts
-│   │   │
 │   │   ├── app.ts
 │   │   └── server.ts
 │   │
@@ -581,7 +577,7 @@ Let's build something meaningful together!
 Computer Science and Engineering
 Atria Institute of Technology
 
-\<a href="[https://github.com/ganikav21](https://github.com/ganikav21)"> \<img src="[https://img.shields.io/badge/GitHub-ganikav21-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-ganikav21-181717?style=for-the-badge\&logo=github)" /> \</a>
+\<a href="[https://github.com/ganikav21](https://github.com/ganikav21)">   \<img src="[https://img.shields.io/badge/GitHub-ganikav21-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-ganikav21-181717?style=for-the-badge\&logo=github)" alt="GitHub profile" /> \</a>
 
 \</div>
 
@@ -595,7 +591,7 @@ No open-source license has been specified yet. Please check the repository for l
 
 \<div align="center">
 
-\<img src="[https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=38BDF8&center=true&vCenter=true&width=650&lines=Discover+the+Story+Behind+Every+Repository.;Explore.+Understand.+Contribute](https://readme-typing-svg.demolab.com?font=Fira+Code\&weight=600\&size=22\&pause=1000\&color=38BDF8\&center=true\&vCenter=true\&width=650\&lines=Discover+the+Story+Behind+Every+Repository.;Explore.+Understand.+Contribute)." alt="GitSight closing animation" />
+\<img src="[https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=38BDF8&center=true&vCenter=true&width=650&lines=Discover+the+Story+Behind+Every+Repository.;Explore.+Understand.+Contribute](https://readme-typing-svg.demolab.com?font=Fira+Code\&weight=600\&size=22\&pause=1000\&color=38BDF8\&center=true\&vCenter=true\&width=650\&lines=Discover+the+Story+Behind+Every+Repository.;Explore.+Understand.+Contribute)" alt="GitSight closing animation" />
 
 \<br/>\<br/>
 
