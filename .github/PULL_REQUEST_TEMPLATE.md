@@ -1,57 +1,47 @@
-## 📝 Description
+## Description
 
-Briefly describe what this pull request does and why these changes are needed.
+Briefly describe what this pull request does and why the change is needed.
 
-## 🔗 Related Issue
+## Related Issue
 
 Closes #
 
-## 🚀 Type of Change
+## Type of Change
 
-Select the relevant option:
+- [ ] Bug fix
+- [ ] New feature
+- [ ] Enhancement
+- [ ] Documentation update
+- [ ] Code refactoring
+- [ ] Tests
 
-- [ ] 🐛 Bug fix
-- [ ] ✨ New feature
-- [ ] 🎨 UI/UX improvement
-- [ ] ⚡ Performance improvement
-- [ ] 🧹 Code refactoring
-- [ ] 📚 Documentation update
-- [ ] 🧪 Test improvement
-
-## 🔧 Changes Made
-
-Describe the important changes introduced in this pull request.
+## Changes Made
 
 - 
 - 
 - 
 
-## 🧪 Testing
-
-Describe the tests performed.
+## Testing
 
 - [ ] Frontend build passes.
-- [ ] Backend build passes.
-- [ ] Backend tests pass.
+- [ ] Backend build passes (if applicable).
+- [ ] Backend tests pass (if applicable).
 - [ ] Manually tested the changes.
-- [ ] No existing functionality is unintentionally broken.
 
-## 📸 Screenshots / Demo
+## Screenshots / Recordings
 
-For UI changes, attach screenshots or recordings demonstrating the implementation.
+If your changes affect the UI, attach screenshots or recordings.
 
-## 🤖 AI Usage Disclosure
+## Winter of Code Social
 
-- [ ] No AI tools were used.
-- [ ] AI tools were used for assistance, and the generated suggestions were reviewed and verified.
+- [ ] Added the `wocs` label.
+- [ ] Added exactly one difficulty label (`level 1`, `level 2`, or `level 3`).
 
-If AI tools were used, briefly explain how:
-
-## ✅ Contributor Checklist
+## Checklist
 
 - [ ] My changes address the related issue.
-- [ ] I followed the project's coding guidelines.
-- [ ] I tested my changes.
+- [ ] I followed the existing project structure.
 - [ ] I have not committed secrets or environment files.
-- [ ] I updated documentation where necessary.
-- [ ] My pull request contains only relevant changes.
+- [ ] I have updated documentation where necessary.
+- [ ] I have kept this PR focused on the relevant issue.
+- [ ] I understand and can explain the code I submitted.
