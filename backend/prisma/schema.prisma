@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model RepositorySnapshot {
+  id           Int      @id @default(autoincrement())
+  owner        String
+  name         String
+  fullName     String
+  stars        Int
+  forks        Int
+  contributors Int
+  openIssues   Int
+  capturedAt   DateTime @default(now())
+
+  @@index([fullName, capturedAt])
+}

@@ -1,3 +1,4 @@
+
 import { useEffect, useState, type FormEvent } from 'react'
 import {
   Activity, ArrowUpRight, BarChart3, Bookmark, Check, Code2, GitCommit,
@@ -5,6 +6,9 @@ import {
   Users, X, ExternalLink, TrendingUp, CircleDot, RefreshCw,
   ShieldCheck, AlertTriangle, Zap, Gauge, ShieldAlert, Link2,
 } from 'lucide-react'
+
+import RepositoryGrowthAnalysis from './RepositoryGrowthAnalysis'
+
 import {
   BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
   PieChart, Pie, Cell, Legend,
@@ -58,6 +62,52 @@ interface WeeklyActivity {
 interface GitHubSearchResponse {
   items: Repository[]
 }
+interface BackendHealthData {
+  repository: string
+  healthScore: number
+  healthStatus: string
+  breakdown: {
+    commitActivity: {
+      score: number
+      maximum: number
+      averageWeeklyCommits: number
+    }
+    issueResolution: {
+      score: number
+      maximum: number
+      closedPercentage: number
+    }
+    pullRequestMerge: {
+      score: number
+      maximum: number
+      mergePercentage: number
+    }
+    contributorActivity: {
+      score: number
+      maximum: number
+      contributorsFetched: number
+    }
+  }
+}
+
+interface IssueAnalytics {
+  totalIssues: number
+  openIssues: number
+  closedIssues: number
+  openPercentage: number
+  closedPercentage: number
+}
+
+interface PullRequestAnalytics {
+  totalPullRequests: number
+  openPullRequests: number
+  closedPullRequests: number
+  mergedPullRequests: number
+  mergePercentage: number
+  openPercentage: number
+  closedPercentage: number
+}
+
 
 interface HealthMetric {
   label: string
@@ -76,6 +126,7 @@ interface RiskMetric {
 type Page = 'dashboard' | 'bookmarks' | 'compare'
 
 const API = 'https://api.github.com'
+const BACKEND_API = 'http://localhost:5000/api'
 
 const LANGUAGE_COLORS = [
   '#818cf8', '#22d3ee', '#34d399', '#fbbf24', '#f472b6',
@@ -717,7 +768,18 @@ const fetchGitHub = async <T,>(url: string): Promise<T> => {
 
   return response.json() as Promise<T>
 }
+const fetchBackend = async <T,>(path: string): Promise<T> => {
+  const response = await fetch(`${BACKEND_API}${path}`)
+  const result = await response.json()
 
+  if (!response.ok || !result.success) {
+    throw new Error(
+      result.message || `Backend request failed: ${response.status}`,
+    )
+  }
+
+  return result.data as T
+}
 interface StatCardProps {
   title: string
   value: string
@@ -824,35 +886,119 @@ function RepositoryCard({
 /* =========================================================
    REPOSITORY HEALTH SCORE
 ========================================================= */
-
 function HealthScore({
   repo,
-  commits,
-  contributors,
-  loading,
 }: {
   repo: Repository
-  commits: Commit[]
-  contributors: Contributor[]
-  loading: boolean
 }) {
-  const metrics = calculateHealthMetrics(repo, commits, contributors)
+  const [healthData, setHealthData] = useState<BackendHealthData | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
-  const overallScore = Math.round(
-    metrics.reduce(
-      (total, metric) => total + metric.score * metric.weight,
-      0,
-    ) / 100,
-  )
+  useEffect(() => {
+    let cancelled = false
 
-  const status = getHealthStatus(overallScore)
-  const recommendations = getRecommendations(metrics)
+    const loadHealthScore = async () => {
+      setLoading(true)
+      setError('')
+      setHealthData(null)
+
+      try {
+        const [owner, repository] = repo.full_name.split('/')
+
+        const data = await fetchBackend<BackendHealthData>(
+          `/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}/health`,
+        )
+
+        if (!cancelled) {
+          setHealthData(data)
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(getErrorMessage(err))
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadHealthScore()
+
+    return () => {
+      cancelled = true
+    }
+  }, [repo.full_name])
+
+  const statusColors: Record<string, string> = {
+    Excellent: '#34d399',
+    Good: '#22d3ee',
+    Moderate: '#fbbf24',
+    'Needs Improvement': '#fb7185',
+  }
+
+  const statusColor = healthData
+    ? statusColors[healthData.healthStatus] || '#818cf8'
+    : '#818cf8'
+
+  const metrics = healthData
+    ? [
+        {
+          label: 'Commit Activity',
+          score: healthData.breakdown.commitActivity.score,
+          maximum: healthData.breakdown.commitActivity.maximum,
+          description: `Average ${healthData.breakdown.commitActivity.averageWeeklyCommits.toFixed(2)} commits per week.`,
+        },
+        {
+          label: 'Issue Resolution',
+          score: healthData.breakdown.issueResolution.score,
+          maximum: healthData.breakdown.issueResolution.maximum,
+          description: `${healthData.breakdown.issueResolution.closedPercentage}% of issues are closed.`,
+        },
+        {
+          label: 'Pull Request Merge',
+          score: healthData.breakdown.pullRequestMerge.score,
+          maximum: healthData.breakdown.pullRequestMerge.maximum,
+          description: `${healthData.breakdown.pullRequestMerge.mergePercentage}% of pull requests are merged.`,
+        },
+        {
+          label: 'Contributor Activity',
+          score: healthData.breakdown.contributorActivity.score,
+          maximum: healthData.breakdown.contributorActivity.maximum,
+          description: `${healthData.breakdown.contributorActivity.contributorsFetched} contributors retrieved.`,
+        },
+      ]
+    : []
+
+  const recommendations = healthData
+    ? [
+        healthData.breakdown.commitActivity.score >= 20
+          ? 'Commit activity indicates consistent development.'
+          : 'Encourage more frequent development and commits.',
+
+        healthData.breakdown.issueResolution.closedPercentage >= 70
+          ? 'Issue resolution performance looks encouraging.'
+          : 'Prioritize reviewing and resolving open issues.',
+
+        healthData.breakdown.pullRequestMerge.mergePercentage >= 60
+          ? 'Pull request merge activity is encouraging.'
+          : 'Review pending pull requests and improve code review workflows.',
+
+        healthData.breakdown.contributorActivity.contributorsFetched >= 10
+          ? 'The repository has a healthy retrieved contributor sample.'
+          : 'Encourage more developers to contribute to the project.',
+      ]
+    : []
 
   const circumference = 2 * Math.PI * 65
+
+  const overallScore = healthData?.healthScore ?? 0
   const progress = (overallScore / 100) * circumference
 
   return (
     <div className="mt-8 overflow-hidden rounded-2xl border border-indigo-400/20 bg-gradient-to-br from-[#111c30] via-[#111827] to-[#172044] p-5 sm:p-7">
+
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-indigo-300">
@@ -862,42 +1008,69 @@ function HealthScore({
             </span>
           </div>
 
-          <h3 className="mt-3 text-2xl font-bold">Repository Health Score</h3>
+          <h3 className="mt-3 text-2xl font-bold">
+            Repository Health Score
+          </h3>
 
           <p className="mt-2 text-sm text-slate-400">
-            A heuristic evaluation of repository health signals.
+            Backend-powered repository health evaluation.
           </p>
         </div>
 
-        <span
-          className="rounded-full border px-4 py-2 text-xs font-semibold"
-          style={{
-            color: status.color,
-            borderColor: `${status.color}55`,
-            backgroundColor: `${status.color}15`,
-          }}
-        >
-          {status.label}
-        </span>
+        {healthData && (
+          <span
+            className="rounded-full border px-4 py-2 text-xs font-semibold"
+            style={{
+              color: statusColor,
+              borderColor: `${statusColor}55`,
+              backgroundColor: `${statusColor}15`,
+            }}
+          >
+            {healthData.healthStatus}
+          </span>
+        )}
       </div>
 
       {loading ? (
         <div className="flex min-h-64 items-center justify-center gap-3 text-sm text-slate-400">
           <Loader2 className="animate-spin text-indigo-400" size={22} />
-          Analyzing repository health...
+          Fetching backend health analysis...
         </div>
-      ) : (
+      ) : error ? (
+        <div className="mt-6 rounded-xl border border-red-400/20 bg-red-400/10 p-5">
+          <div className="flex items-center gap-2 text-red-300">
+            <AlertTriangle size={19} />
+            <span className="font-semibold">Health analysis failed</span>
+          </div>
+
+          <p className="mt-2 text-sm text-slate-300">{error}</p>
+        </div>
+      ) : healthData ? (
         <>
           <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
+
             <div className="flex flex-col items-center justify-center rounded-2xl border border-white/5 bg-[#0b1426]/70 p-7">
+
               <div className="relative flex h-44 w-44 items-center justify-center">
-                <svg viewBox="0 0 160 160" className="absolute inset-0 h-full w-full -rotate-90">
-                  <circle cx="80" cy="80" r="65" stroke="#334155" strokeWidth="10" fill="none" />
+
+                <svg
+                  viewBox="0 0 160 160"
+                  className="absolute inset-0 h-full w-full -rotate-90"
+                >
                   <circle
                     cx="80"
                     cy="80"
                     r="65"
-                    stroke={status.color}
+                    stroke="#334155"
+                    strokeWidth="10"
+                    fill="none"
+                  />
+
+                  <circle
+                    cx="80"
+                    cy="80"
+                    r="65"
+                    stroke={statusColor}
                     strokeWidth="10"
                     strokeLinecap="round"
                     fill="none"
@@ -907,19 +1080,25 @@ function HealthScore({
                 </svg>
 
                 <div className="text-center">
-                  <p className="text-5xl font-bold">{overallScore}</p>
+                  <p className="text-5xl font-bold">
+                    {overallScore}
+                  </p>
+
                   <p className="mt-1 text-xs uppercase tracking-[2px] text-slate-500">
                     Out of 100
                   </p>
                 </div>
               </div>
 
-              <h4 className="mt-4 text-xl font-bold" style={{ color: status.color }}>
-                {status.label}
+              <h4
+                className="mt-4 text-xl font-bold"
+                style={{ color: statusColor }}
+              >
+                {healthData.healthStatus}
               </h4>
 
               <p className="mt-2 text-center text-xs text-slate-400">
-                {status.description}
+                Backend-calculated repository health score.
               </p>
             </div>
 
@@ -930,56 +1109,79 @@ function HealthScore({
               </h4>
 
               <div className="space-y-6">
-                {metrics.map(metric => (
-                  <div key={metric.label}>
-                    <div className="mb-2 flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-medium">{metric.label}</p>
-                        <p className="mt-1 text-[11px] text-slate-500">
-                          Weight: {metric.weight}%
-                        </p>
+
+                {metrics.map(metric => {
+                  const percentage =
+                    metric.maximum > 0
+                      ? (metric.score / metric.maximum) * 100
+                      : 0
+
+                  return (
+                    <div key={metric.label}>
+
+                      <div className="mb-2 flex items-center justify-between gap-3">
+
+                        <div>
+                          <p className="text-sm font-medium">
+                            {metric.label}
+                          </p>
+
+                          <p className="mt-1 text-[11px] text-slate-500">
+                            Maximum: {metric.maximum} points
+                          </p>
+                        </div>
+
+                        <span className="text-sm font-bold text-indigo-300">
+                          {metric.score.toFixed(2)}/{metric.maximum}
+                        </span>
+
                       </div>
 
-                      <span
-                        className="text-sm font-bold"
-                        style={{ color: getHealthStatus(metric.score).color }}
-                      >
-                        {metric.score}/100
-                      </span>
-                    </div>
+                      <div className="h-2.5 overflow-hidden rounded-full bg-slate-700">
+                        <div
+                          className="h-full rounded-full bg-indigo-400 transition-all duration-1000"
+                          style={{
+                            width: `${percentage}%`,
+                          }}
+                        />
+                      </div>
 
-                    <div className="h-2.5 overflow-hidden rounded-full bg-slate-700">
-                      <div
-                        className="h-full rounded-full transition-all duration-1000"
-                        style={{
-                          width: `${metric.score}%`,
-                          backgroundColor: getHealthStatus(metric.score).color,
-                        }}
-                      />
-                    </div>
+                      <p className="mt-1.5 text-[10px] text-slate-500">
+                        {metric.description}
+                      </p>
 
-                    <p className="mt-1.5 text-[10px] text-slate-500">
-                      {metric.description}
-                    </p>
-                  </div>
-                ))}
+                    </div>
+                  )
+                })}
+
               </div>
             </div>
           </div>
 
           <div className="mt-8 rounded-2xl border border-white/5 bg-[#0b1426]/70 p-5">
+
             <h4 className="flex items-center gap-2 font-semibold">
               <Zap size={19} className="text-yellow-400" />
               GitSight Recommendations
             </h4>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+
               {recommendations.map((recommendation, index) => (
-                <div key={index} className="flex items-start gap-3 rounded-xl bg-white/[0.03] p-3">
-                  {metrics[index].score >= 70 ? (
-                    <Check size={17} className="mt-0.5 shrink-0 text-emerald-400" />
+                <div
+                  key={index}
+                  className="flex items-start gap-3 rounded-xl bg-white/[0.03] p-3"
+                >
+                  {metrics[index].score / metrics[index].maximum >= 0.7 ? (
+                    <Check
+                      size={17}
+                      className="mt-0.5 shrink-0 text-emerald-400"
+                    />
                   ) : (
-                    <AlertTriangle size={17} className="mt-0.5 shrink-0 text-amber-400" />
+                    <AlertTriangle
+                      size={17}
+                      className="mt-0.5 shrink-0 text-amber-400"
+                    />
                   )}
 
                   <p className="text-xs leading-5 text-slate-300">
@@ -987,22 +1189,27 @@ function HealthScore({
                   </p>
                 </div>
               ))}
+
             </div>
           </div>
 
           <div className="mt-5 rounded-xl border border-amber-400/10 bg-amber-400/5 p-4">
             <p className="text-[11px] leading-5 text-slate-400">
-              <strong className="text-amber-300">Scoring methodology:</strong>{' '}
-              This is a GitSight-defined heuristic based on available public GitHub
-              signals. It is not an official GitHub rating or a comprehensive
-              code-quality audit. Scores may vary as repository data changes.
+              <strong className="text-amber-300">
+                Scoring methodology:
+              </strong>{' '}
+              This score is calculated by GitSight using commit activity,
+              issue resolution, pull request merge activity and retrieved
+              contributor data. It is a project-defined heuristic,
+              not an official GitHub rating.
             </p>
           </div>
         </>
-      )}
+      ) : null}
     </div>
   )
 }
+ 
 
 /* =========================================================
    MAIN APPLICATION
@@ -1036,7 +1243,12 @@ export default function App() {
   const [commits, setCommits] = useState<Commit[]>([])
   const [contributors, setContributors] = useState<Contributor[]>([])
   const [weeklyActivity, setWeeklyActivity] = useState<WeeklyActivity[]>([])
+  const [issueAnalytics, setIssueAnalytics] = useState<IssueAnalytics | null>(null)
+const [pullRequestAnalytics, setPullRequestAnalytics] =
+  useState<PullRequestAnalytics | null>(null)
 
+const [analyticsLoading, setAnalyticsLoading] = useState(false)
+const [analyticsError, setAnalyticsError] = useState('')
   const [activityLoading, setActivityLoading] = useState(false)
   const [activityError, setActivityError] = useState('')
 
@@ -1068,152 +1280,180 @@ export default function App() {
   /* =========================================================
      SEARCH REPOSITORIES
   ========================================================= */
-
   const searchRepositories = async (
-    event?: FormEvent<HTMLFormElement>,
-  ) => {
-    event?.preventDefault()
+  event?: FormEvent<HTMLFormElement>,
+) => {
+  event?.preventDefault()
 
-    if (!query.trim()) {
-      setError('Enter a repository name or keyword to search.')
-      return
-    }
-
-    setLoading(true)
-    setError('')
-    setSelectedRepo(null)
-
-    try {
-      const data = await fetchGitHub<GitHubSearchResponse>(
-        `${API}/search/repositories?q=${encodeURIComponent(query)}&sort=stars&order=desc&per_page=12`,
-      )
-
-      setRepositories(data.items)
-      setPage('dashboard')
-
-      if (!data.items.length) {
-        setError('No repositories found. Try another search.')
-      }
-    } catch (err) {
-      setError(getErrorMessage(err))
-    } finally {
-      setLoading(false)
-    }
+  if (!query.trim()) {
+    setError('Enter a repository name or keyword to search.')
+    return
   }
+
+  setLoading(true)
+  setError('')
+  setSelectedRepo(null)
+
+  try {
+    const data = await fetchBackend<GitHubSearchResponse>(
+      `/repositories/search?q=${encodeURIComponent(query)}&page=1&per_page=12`,
+    )
+
+    setRepositories(data.items)
+    setPage('dashboard')
+
+    if (!data.items.length) {
+      setError('No repositories found. Try another search.')
+    }
+  } catch (err) {
+    setError(getErrorMessage(err))
+  } finally {
+    setLoading(false)
+  }
+}
+
 
   /* =========================================================
      LOAD REPOSITORY INSIGHTS
   ========================================================= */
+const analyzeDirectRepository = async (
+  event: FormEvent<HTMLFormElement>,
+) => {
+  event.preventDefault()
 
-  const loadRepositoryInsights = async (repo: Repository) => {
-    setSelectedRepo(repo)
-    setPage('dashboard')
+  const input = directRepoInput.trim()
 
-    setActivityLoading(true)
-    setActivityError('')
-
-    setLanguageLoading(true)
-    setLanguageError('')
-
-    setCommits([])
-    setContributors([])
-    setWeeklyActivity([])
-    setLanguages({})
-
-    fetchGitHub<Record<string, number>>(
-      `${API}/repos/${repo.full_name}/languages`,
-    )
-      .then(setLanguages)
-      .catch(err => setLanguageError(getErrorMessage(err)))
-      .finally(() => setLanguageLoading(false))
-
-    const commitPromise = fetchGitHub<Commit[]>(
-      `${API}/repos/${repo.full_name}/commits?per_page=8`,
-    )
-      .then(setCommits)
-      .catch(err => setActivityError(getErrorMessage(err)))
-
-    const contributorPromise = fetchGitHub<Contributor[]>(
-      `${API}/repos/${repo.full_name}/contributors?per_page=100`,
-    )
-      .then(setContributors)
-      .catch(err => setActivityError(getErrorMessage(err)))
-
-    const activityPromise = fetchGitHub<WeeklyActivity[]>(
-      `${API}/repos/${repo.full_name}/stats/commit_activity`,
-    )
-      .then(data => {
-        setWeeklyActivity(
-          data.slice(-12).map(item => ({
-            week: item.week,
-            total: item.total,
-          })),
-        )
-      })
-      .catch(() => {
-        setWeeklyActivity([])
-      })
-
-    await Promise.all([
-      commitPromise,
-      contributorPromise,
-      activityPromise,
-    ])
-
-    setActivityLoading(false)
+  if (!input) {
+    setDirectRepoError('Please enter a GitHub repository URL or name.')
+    return
   }
 
-  /* =========================================================
-     UNIVERSAL REPOSITORY ANALYZER
-  ========================================================= */
+  setDirectRepoLoading(true)
+  setDirectRepoError('')
 
-  const analyzeDirectRepository = async (
-    event: FormEvent<HTMLFormElement>,
-  ) => {
-    event.preventDefault()
+  try {
+    let repoPath = input
 
-    setDirectRepoError('')
-    setError('')
-
-    let repositoryName = ''
-
-    try {
-      repositoryName = normalizeRepositoryInput(directRepoInput)
-    } catch (err) {
-      setDirectRepoError(getErrorMessage(err))
-      return
-    }
-
-    setDirectRepoLoading(true)
-    setSelectedRepo(null)
-
-    try {
-      // Fetch repository details directly.
-      // This does not depend on search results.
-
-      const repo = await fetchGitHub<Repository>(
-        `${API}/repos/${repositoryName}`,
+    if (input.includes('github.com')) {
+      const url = new URL(
+        input.startsWith('http') ? input : `https://${input}`,
       )
 
-      setDirectRepoInput('')
-      setRepositories(previous => {
-        const exists = previous.some(item => item.id === repo.id)
+      if (url.hostname !== 'github.com') {
+        throw new Error('Please enter a valid GitHub repository URL.')
+      }
 
-        return exists
-          ? previous.map(item => item.id === repo.id ? repo : item)
-          : [repo, ...previous]
-      })
-
-      // Load the same analysis dashboard used by search results.
-
-      await loadRepositoryInsights(repo)
-    } catch (err) {
-      setDirectRepoError(getErrorMessage(err))
-    } finally {
-      setDirectRepoLoading(false)
+      repoPath = url.pathname
     }
-  }
 
+    repoPath = repoPath.replace(/^\/+|\/+$/g, '').replace(/\.git$/, '')
+
+    const parts = repoPath.split('/')
+
+    if (parts.length !== 2 || !parts[0] || !parts[1]) {
+      throw new Error('Enter a valid repository name, e.g. facebook/react')
+    }
+
+    const [owner, repository] = parts
+
+    const repo = await fetchGitHub<Repository>(
+      `${API}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}`,
+    )
+
+    await loadRepositoryInsights(repo)
+  } catch (err) {
+    setDirectRepoError(getErrorMessage(err))
+  } finally {
+    setDirectRepoLoading(false)
+  }
+}
+  const loadRepositoryInsights = async (repo: Repository) => {
+  setSelectedRepo(repo)
+  setPage('dashboard')
+
+  setActivityLoading(true)
+  setActivityError('')
+
+  setLanguageLoading(true)
+  setLanguageError('')
+
+  setAnalyticsLoading(true)
+  setAnalyticsError('')
+
+  setCommits([])
+  setContributors([])
+  setWeeklyActivity([])
+  setLanguages({})
+  setIssueAnalytics(null)
+  setPullRequestAnalytics(null)
+
+  const [owner, repository] = repo.full_name.split('/')
+
+  // Fetch programming languages
+  const languagePromise = fetchGitHub<Record<string, number>>(
+    `${API}/repos/${repo.full_name}/languages`,
+  )
+    .then(setLanguages)
+    .catch(err => setLanguageError(getErrorMessage(err)))
+    .finally(() => setLanguageLoading(false))
+
+  // Fetch recent commits
+  const commitPromise = fetchGitHub<Commit[]>(
+    `${API}/repos/${repo.full_name}/commits?per_page=8`,
+  )
+    .then(setCommits)
+    .catch(err => setActivityError(getErrorMessage(err)))
+
+  // Fetch contributors
+  const contributorPromise = fetchGitHub<Contributor[]>(
+    `${API}/repos/${repo.full_name}/contributors?per_page=100`,
+  )
+    .then(setContributors)
+    .catch(err => setActivityError(getErrorMessage(err)))
+
+  // Fetch weekly commit activity
+  const activityPromise = fetchGitHub<WeeklyActivity[]>(
+    `${API}/repos/${repo.full_name}/stats/commit_activity`,
+  )
+    .then(data => {
+      setWeeklyActivity(
+        data.slice(-12).map(item => ({
+          week: item.week,
+          total: item.total,
+        })),
+      )
+    })
+    .catch(() => {
+      setWeeklyActivity([])
+    })
+
+  // Fetch issue analytics from backend
+  const issuePromise = fetchBackend<IssueAnalytics>(
+    `/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}/issues/analytics`,
+  )
+    .then(setIssueAnalytics)
+    .catch(err => setAnalyticsError(getErrorMessage(err)))
+
+  // Fetch pull request analytics from backend
+  const pullRequestPromise = fetchBackend<PullRequestAnalytics>(
+    `/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}/pulls/analytics`,
+  )
+    .then(setPullRequestAnalytics)
+    .catch(err => setAnalyticsError(getErrorMessage(err)))
+
+  await Promise.all([
+    languagePromise,
+    commitPromise,
+    contributorPromise,
+    activityPromise,
+    issuePromise,
+    pullRequestPromise,
+  ])
+
+  setActivityLoading(false)
+  setAnalyticsLoading(false)
+}
+  
   /* =========================================================
      REPOSITORY COMPARISON
   ========================================================= */
@@ -1778,12 +2018,9 @@ export default function App() {
                     })}
                   </div>
 
-                  <HealthScore
-                    repo={selectedRepo}
-                    commits={commits}
-                    contributors={contributors}
-                    loading={activityLoading}
-                  />
+                  <HealthScore repo={selectedRepo} />
+                  <RepositoryGrowthAnalysis repo={selectedRepo} />
+
 
                   <RepositoryRiskAnalysis
                     repo={selectedRepo}
@@ -1791,6 +2028,162 @@ export default function App() {
                     contributors={contributors}
                     loading={activityLoading}
                   />
+                  {/* ISSUE & PULL REQUEST ANALYTICS */}
+
+<div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+
+  {/* ISSUE ANALYTICS */}
+
+  <div className="rounded-2xl border border-white/5 bg-[#111c30] p-5 sm:p-6">
+
+    <div className="mb-5 flex items-center justify-between">
+      <div>
+        <h3 className="flex items-center gap-2 font-semibold">
+          <CircleDot size={18} className="text-indigo-400" />
+          Issue Analytics
+        </h3>
+        <p className="mt-1 text-xs text-slate-500">
+          Repository issue resolution statistics
+        </p>
+      </div>
+    </div>
+
+    {analyticsLoading ? (
+      <div className="flex h-36 items-center justify-center">
+        <Loader2 className="animate-spin text-indigo-400" />
+      </div>
+    ) : issueAnalytics ? (
+      <>
+        <div className="mb-5 grid grid-cols-3 gap-3">
+          <div className="rounded-xl bg-[#080d1a] p-3">
+            <p className="text-xl font-bold">
+              {formatNumber(issueAnalytics.totalIssues)}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">Total</p>
+          </div>
+
+          <div className="rounded-xl bg-[#080d1a] p-3">
+            <p className="text-xl font-bold text-amber-400">
+              {formatNumber(issueAnalytics.openIssues)}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">Open</p>
+          </div>
+
+          <div className="rounded-xl bg-[#080d1a] p-3">
+            <p className="text-xl font-bold text-emerald-400">
+              {formatNumber(issueAnalytics.closedIssues)}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">Closed</p>
+          </div>
+        </div>
+
+        <div className="mb-2 flex justify-between text-sm">
+          <span className="text-slate-400">Issue resolution rate</span>
+          <span className="font-semibold text-emerald-400">
+            {issueAnalytics.closedPercentage.toFixed(1)}%
+          </span>
+        </div>
+
+        <div className="flex h-3 overflow-hidden rounded-full bg-slate-700">
+          <div
+            className="bg-emerald-500 transition-all"
+            style={{ width: `${issueAnalytics.closedPercentage}%` }}
+          />
+          <div
+            className="bg-amber-500 transition-all"
+            style={{ width: `${issueAnalytics.openPercentage}%` }}
+          />
+        </div>
+      </>
+    ) : (
+      <p className="py-8 text-sm text-slate-500">
+        Issue analytics are unavailable.
+      </p>
+    )}
+
+  </div>
+
+  {/* PULL REQUEST ANALYTICS */}
+
+  <div className="rounded-2xl border border-white/5 bg-[#111c30] p-5 sm:p-6">
+
+    <div className="mb-5">
+      <h3 className="flex items-center gap-2 font-semibold">
+        <GitPullRequest size={18} className="text-indigo-400" />
+        Pull Request Analytics
+      </h3>
+      <p className="mt-1 text-xs text-slate-500">
+        Pull request merging and resolution statistics
+      </p>
+    </div>
+
+    {analyticsLoading ? (
+      <div className="flex h-36 items-center justify-center">
+        <Loader2 className="animate-spin text-indigo-400" />
+      </div>
+    ) : pullRequestAnalytics ? (
+      <>
+        <div className="mb-5 grid grid-cols-2 gap-3">
+          <div className="rounded-xl bg-[#080d1a] p-3">
+            <p className="text-xl font-bold">
+              {formatNumber(pullRequestAnalytics.totalPullRequests)}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">Total PRs</p>
+          </div>
+
+          <div className="rounded-xl bg-[#080d1a] p-3">
+            <p className="text-xl font-bold text-emerald-400">
+              {formatNumber(pullRequestAnalytics.mergedPullRequests)}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">Merged PRs</p>
+          </div>
+
+          <div className="rounded-xl bg-[#080d1a] p-3">
+            <p className="text-xl font-bold text-amber-400">
+              {formatNumber(pullRequestAnalytics.openPullRequests)}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">Open PRs</p>
+          </div>
+
+          <div className="rounded-xl bg-[#080d1a] p-3">
+            <p className="text-xl font-bold text-slate-300">
+              {formatNumber(pullRequestAnalytics.closedPullRequests)}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">Closed PRs</p>
+          </div>
+        </div>
+
+        <div className="mb-2 flex justify-between text-sm">
+          <span className="text-slate-400">PR merge rate</span>
+          <span className="font-semibold text-emerald-400">
+            {pullRequestAnalytics.mergePercentage.toFixed(1)}%
+          </span>
+        </div>
+
+        <div className="h-3 overflow-hidden rounded-full bg-slate-700">
+          <div
+            className="h-full rounded-full bg-emerald-500 transition-all"
+            style={{
+              width: `${pullRequestAnalytics.mergePercentage}%`,
+            }}
+          />
+        </div>
+      </>
+    ) : (
+      <p className="py-8 text-sm text-slate-500">
+        Pull request analytics are unavailable.
+      </p>
+    )}
+
+  </div>
+
+</div>
+
+{analyticsError && (
+  <p className="mt-3 text-xs text-amber-400">
+    {analyticsError}
+  </p>
+)}
 
                   {/* LANGUAGE DISTRIBUTION */}
 

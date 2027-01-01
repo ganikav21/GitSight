@@ -1,95 +1,115 @@
-# GitSight – GitHub Repository Intelligence & Analytics Platform
+\<div align="center">
 
-<p align="center">
-  <strong>Discover. Analyze. Compare.</strong>
-  <br/>
-  Turning GitHub repository data into meaningful development insights.
-</p>
+# 🔭 GitSight 2.0
+
+### GitHub Repository Intelligence & Analytics Platform
+
+**Discover. Analyze. Compare. Understand.**
+
+Turning raw GitHub repository data into meaningful development intelligence.
+
+\<br/>
+
+
+
+
+
+\
+
+
+\<br/>
+
+[Explore Repository](https://github.com/ganikav21/gitsight) · [Report an Issue](https://github.com/ganikav21/gitsight/issues) · [Contribute](CONTRIBUTING.md)
+
+\</div>
 
 ---
 
-## 📌 Project Overview
+## ✨ Overview
 
-GitSight is a web-based **GitHub Repository Intelligence and Analytics Platform** designed to help developers, students, and researchers explore, analyze, and compare public GitHub repositories through an interactive analytics dashboard.
+GitSight is a full-stack **GitHub Repository Intelligence and Analytics Platform** designed to transform publicly available GitHub data into actionable development insights.
 
-Integrated with the GitHub REST API, GitSight retrieves publicly available repository information and transforms raw development data into meaningful insights through interactive visualizations, repository health evaluation, and comparative analytics.
+Rather than simply displaying repository statistics, GitSight brings repository discovery, development analytics, community engagement metrics, health evaluation and historical growth tracking into a unified interactive dashboard.
 
-The platform brings multiple repository exploration capabilities together in one place, making it easier to understand repository popularity, development activity, community engagement, and maintenance signals.
+Powered by the GitHub REST API and a dedicated backend, the platform processes repository information and presents it through meaningful visualizations and analytical indicators.
+
+Whether you're a developer exploring open-source projects, a student evaluating repositories or a researcher studying development activity, GitSight helps you understand the story behind a repository.
+
+> **More than repository statistics. A deeper perspective on open-source development.**
 
 ---
 
-## 🚀 Key Features
+## 🚀 Features
 
-### 1. Repository Search & Discovery
+### 01. 🔍 Repository Discovery
 
-Explore public GitHub repositories through an intuitive search interface.
+Explore public GitHub repositories through an intuitive search experience.
 
 - Search repositories using keywords and technologies.
-- Retrieve repository information directly from the GitHub REST API.
-- Display repository descriptions, programming languages, stars, forks, and open issues.
-- Sort search results by popularity.
+- Retrieve repository information directly from GitHub.
+- Explore stars, forks, open issues and programming languages.
 - Access original repositories through GitHub links.
+- Discover repositories based on popularity.
 
-### 2. Interactive Analytics Dashboard
+### 02. 📊 Interactive Analytics Dashboard
 
-Get an overview of repository statistics through a centralized dashboard.
+Transform repository information into an accessible visual experience.
 
-- View the total number of repositories found.
-- Analyze aggregate stars, forks, and open issues.
-- Visualize repository popularity through interactive charts.
-- Compare stars and forks across search results.
-- Explore repository-level statistics in a structured interface.
+- Centralized repository statistics.
+- Aggregate stars, forks and open issues.
+- Interactive charts and visual comparisons.
+- Repository-level metrics.
+- Structured development insights.
 
-### 3. Repository Health Score
+### 03. 🛡️ Repository Health Intelligence
 
-GitSight introduces a **heuristic-based Repository Health Score** to evaluate repository health signals using publicly available GitHub data.
+GitSight implements a heuristic-based Repository Health Score to evaluate repository activity and maintenance signals.
 
-The score is calculated using four weighted categories:
+| Evaluation Category  |   Weight |
+| -------------------- | -------: |
+| Development Activity |      30% |
+| Community Engagement |      20% |
+| Issue Management     |      25% |
+| Project Maintenance  |      25% |
+| **Total**            | **100%** |
 
-| Evaluation Category | Weight |
-|---|---:|
-| Development Activity | 30% |
-| Community Engagement | 20% |
-| Issue Management | 25% |
-| Project Maintenance | 25% |
-| **Total** | **100%** |
+**Health analysis includes:**
 
-**Health Score Capabilities:**
-- Overall repository health score out of 100.
-- Visual score indicator.
+- Overall health score out of 100.
 - Individual category scores.
+- Visual health indicators.
 - Health status classification.
 - Automated recommendations based on evaluated signals.
 
-**Scoring Methodology:** The score uses repository activity, commit recency, community signals, issue backlog, and repository update recency as indicators.
+The scoring model considers development activity, commit recency, community signals, issue backlog and repository update recency.
 
-*Note: This is a GitSight-defined heuristic, not an official GitHub rating or comprehensive code-quality assessment. Open issue count is treated as a backlog indicator, not a measure of issue resolution quality.*
+*Note: This is a GitSight-defined heuristic model, not an official GitHub rating or a comprehensive assessment of software quality.*
 
-### 4. Programming Language Distribution
+### 04. 💻 Programming Language Intelligence
 
-Understand the technology composition of individual repositories.
+Understand the technology composition of repositories.
 
-- Retrieve repository language statistics.
-- Display language distribution through interactive donut charts.
-- Calculate the percentage of each programming language.
-- Visualize language composition using progress bars.
-- Identify the primary programming languages used in a project.
+- Retrieve programming language statistics.
+- Calculate language distribution percentages.
+- Interactive language visualizations.
+- Identify primary programming languages.
+- Compare language composition.
 
-### 5. Development Activity Insights
+### 05. 📈 Development Activity Analytics
 
-Explore repository development activity and contribution patterns.
+Explore how repositories evolve through their development activity.
 
-- Display recent repository commits.
-- Identify top contributors.
-- Show contributor contribution counts.
-- Visualize weekly commit activity when GitHub provides the required statistics.
-- Explore recent development updates.
+- Recent commit history.
+- Contributor information.
+- Contributor activity statistics.
+- Weekly commit activity.
+- Development activity visualizations.
 
-### 6. Repository Comparison
+### 06. ⚖️ Repository Comparison
 
-Compare two public GitHub repositories side by side using their owner/repository identifiers.
+Compare two public GitHub repositories side by side.
 
-**Comparison Metrics:**
+**Comparison metrics include:**
 
 - Stars
 - Forks
@@ -97,122 +117,145 @@ Compare two public GitHub repositories side by side using their owner/repository
 - Open issues
 - Repository size
 
-The comparison dashboard highlights metric differences and identifies which repository leads each category.
+GitSight highlights differences between repositories to make comparative analysis easier.
 
-Example repositories for comparison:
+**Example comparisons:**
 
 - `facebook/react` vs `vuejs/core`
 - `tensorflow/tensorflow` vs `pytorch/pytorch`
 - `microsoft/TypeScript` vs `python/cpython`
 
-### 7. Bookmark Management
+### 07. 📌 Bookmark Management
 
-Create a personalized collection of interesting repositories.
+Build a personalized collection of interesting repositories.
 
 - Save repositories for future reference.
-- View saved repositories in a dedicated bookmarks section.
+- Access saved repositories through a dedicated section.
 - Remove individual bookmarks.
-- Clear the saved collection.
+- Clear saved collections.
 - Persist bookmarks using browser Local Storage.
 
----
+### 08. 📉 Historical Repository Growth
 
-## 🛠️ Technologies & Tools
+Go beyond current repository statistics and explore how repositories change over time.
 
-GitSight is developed using a modern frontend technology stack.
+GitSight 2.0 introduces historical repository snapshots using a backend-integrated database.
 
-| Technology | Purpose |
-|---|---|
-| React.js | Component-based frontend development |
-| TypeScript | Type safety and structured development |
-| Vite | Development server and build tooling |
-| Tailwind CSS | Responsive user interface styling |
-| Recharts | Interactive charts and data visualization |
-| Lucide React | Interface icons |
-| GitHub REST API | Public repository data retrieval |
-| Browser Local Storage | Persistent bookmark management |
+- Capture repository snapshots.
+- Store historical repository metrics.
+- Track changes in stars and forks.
+- Monitor contributor count changes.
+- Track open issue count changes.
+- Visualize historical repository growth.
+- Explore previously captured snapshots.
+
+Historical snapshots make it possible to examine repository development trends instead of relying exclusively on current statistics.
+
+### 09. ⚡ Intelligent API Caching
+
+GitSight incorporates a server-side caching mechanism to improve API efficiency.
+
+- Five-minute cache expiration.
+- Cache successful GitHub GET requests.
+- Reuse previously retrieved repository information.
+- Monitor cache hits and misses.
+- Calculate cache hit rate.
+- Clear cached information when required.
+
+This helps reduce unnecessary repeated GitHub API requests.
+
+### 10. 🔬 Issue & Pull Request Analytics
+
+Explore repository collaboration and maintenance signals.
+
+- Repository issue analytics.
+- Open and closed issue statistics.
+- Pull request analytics.
+- Merged and unmerged pull request statistics.
+- Community contribution insights.
 
 ---
 
 ## 🏗️ System Architecture
 
-GitSight follows a frontend-based architecture integrated with the GitHub REST API.
+GitSight 2.0 follows a full-stack architecture consisting of an interactive frontend, an Express backend, GitHub API integration and persistent database storage.
 
 ```text
                        USER
                          |
                          v
-                 REACT APPLICATION
+                 REACT FRONTEND
                          |
              +-----------+-----------+
              |           |           |
              v           v           v
-         SEARCH      ANALYTICS   COMPARISON
-         MODULE      DASHBOARD    MODULE
+          SEARCH      ANALYTICS   COMPARISON
+          MODULE      DASHBOARD    MODULE
              |           |           |
              +-----------+-----------+
                          |
                          v
-                  GITHUB REST API
-                         |
-                         v
-                 PUBLIC GITHUB DATA
-                         |
-                         v
-                  DATA PROCESSING
+                  EXPRESS BACKEND
                          |
              +-----------+-----------+
              |           |           |
              v           v           v
-          LANGUAGE   HEALTH SCORE  ACTIVITY
-          ANALYSIS   EVALUATION    INSIGHTS
+        REPOSITORY    CACHE       ANALYTICS
+        SERVICES     SERVICE      SERVICES
              |           |           |
              +-----------+-----------+
+                         |
+              +----------+----------+
+              |                     |
+              v                     v
+        GITHUB REST API         SQLITE DB
+              |                     |
+              v                     v
+        PUBLIC REPOSITORY      HISTORICAL
+             DATA              SNAPSHOTS
+              |                     |
+              +----------+----------+
+                         |
+                         v
+                 DATA PROCESSING
                          |
                          v
                   VISUALIZATION
                          |
                          v
-                  USER DASHBOARD
-
-             BOOKMARK MANAGEMENT
-                  |
-                  v
-              LOCAL STORAGE
+                  GITSIGHT UI
 ```
 
 ### Application Workflow
 
-1. The user searches for a repository or selects a repository from the results.
-2. GitSight sends requests to the GitHub REST API.
-3. Public repository data is retrieved.
-4. The application processes the retrieved information.
-5. Repository statistics are transformed into charts, metrics, and health indicators.
-6. The dashboard presents the insights through interactive components.
-7. Bookmarked repositories are saved locally in the browser.
+1. A user searches for or selects a public GitHub repository.
+2. The frontend communicates with the GitSight backend.
+3. The backend retrieves repository information through GitHub APIs.
+4. The caching service checks whether previously retrieved information is available.
+5. Repository data is processed by the relevant analytics services.
+6. Historical repository snapshots are stored in SQLite when captured.
+7. The frontend presents the resulting metrics through interactive dashboard components.
 
 ---
 
-## 🔗 GitHub REST API Integration
+## 🛠️ Technology Stack
 
-GitSight uses the GitHub REST API to retrieve publicly available repository information.
-
-Important API endpoints include:
-
-| API Endpoint | Functionality |
-|---|---|
-| `/search/repositories` | Search public repositories |
-| `/repos/{owner}/{repo}` | Retrieve repository details |
-| `/repos/{owner}/{repo}/languages` | Retrieve programming language statistics |
-| `/repos/{owner}/{repo}/commits` | Retrieve recent commit history |
-| `/repos/{owner}/{repo}/contributors` | Retrieve contributor information |
-| `/repos/{owner}/{repo}/stats/commit_activity` | Retrieve weekly commit activity |
-
-The application processes the retrieved information and presents it through interactive dashboard components.
-
-**Official API Documentation:** [GitHub REST API](https://docs.github.com/en/rest)
-
-*Unauthenticated API requests are subject to GitHub rate limits. Certain repository statistics may also be temporarily unavailable.*
+| Layer           | Technology      | Purpose                           |
+| --------------- | --------------- | --------------------------------- |
+| Frontend        | React           | Component-based UI                |
+| Language        | TypeScript      | Type-safe development             |
+| Build Tool      | Vite            | Development and production builds |
+| Styling         | Tailwind CSS    | Responsive UI                     |
+| Visualization   | Recharts        | Interactive analytics             |
+| Icons           | Lucide React    | Interface icons                   |
+| Backend         | Node.js         | Server-side runtime               |
+| API Framework   | Express.js      | REST API development              |
+| Validation      | Zod             | Request validation                |
+| Database        | SQLite          | Persistent snapshot storage       |
+| ORM             | Prisma          | Database access                   |
+| API Integration | GitHub REST API | Repository information            |
+| Testing         | Vitest          | Backend testing                   |
+| API Testing     | Supertest       | HTTP endpoint testing             |
 
 ---
 
@@ -221,13 +264,50 @@ The application processes the retrieved information and presents it through inte
 ```text
 gitsight/
 │
-├── public/
+├── backend/
+│   ├── prisma/
+│   │   ├── migrations/
+│   │   └── schema.prisma
+│   │
+│   ├── src/
+│   │   ├── config/
+│   │   │   └── prisma.ts
+│   │   │
+│   │   ├── controllers/
+│   │   │   ├── health.controller.ts
+│   │   │   ├── repository.controller.ts
+│   │   │   ├── repository-snapshot.controller.ts
+│   │   │   └── cache.controller.ts
+│   │   │
+│   │   ├── routes/
+│   │   │   ├── health.routes.ts
+│   │   │   ├── repository.routes.ts
+│   │   │   ├── repository-snapshot.routes.ts
+│   │   │   └── cache.routes.ts
+│   │   │
+│   │   ├── services/
+│   │   │   ├── github.service.ts
+│   │   │   └── repository-snapshot.service.ts
+│   │   │
+│   │   ├── app.ts
+│   │   └── server.ts
+│   │
+│   ├── tests/
+│   │   ├── app.test.ts
+│   │   ├── github-cache.test.ts
+│   │   ├── repository-error.test.ts
+│   │   └── repository-validation.test.ts
+│   │
+│   ├── prisma.config.ts
+│   ├── package.json
+│   └── .env
 │
+├── public/
 ├── src/
 │   ├── App.tsx
+│   ├── RepositoryGrowthAnalysis.tsx
 │   ├── main.tsx
-│   ├── index.css
-│   └── vite-env.d.ts
+│   └── index.css
 │
 ├── index.html
 ├── package.json
@@ -240,111 +320,254 @@ gitsight/
 
 ---
 
-## ⚙️ Installation & Setup
+## ⚙️ Getting Started
 
-Follow these steps to run GitSight locally.
+Follow these instructions to run GitSight locally.
 
 ### Prerequisites
 
-- Node.js
+Make sure you have installed:
+
+- Node.js (22 recommended)
 - npm
 - Git
-- Internet connection for GitHub API requests
+- A GitHub account
+- Internet connection
 
-### Step 1: Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/ganikav21/gitsight.git
 ```
 
-### Step 2: Navigate to the Project Directory
+### 2. Navigate to the Project
 
 ```bash
 cd gitsight
 ```
 
-### Step 3: Install Dependencies
+### 3. Install Frontend Dependencies
 
 ```bash
 npm install
 ```
 
-### Step 4: Start the Development Server
+### 4. Configure the Backend
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create a `.env` file inside the backend directory:
+
+```env
+DATABASE_URL="file:./dev.db"
+GITHUB_TOKEN=your_github_token
+```
+
+Keep your GitHub token private. Never commit your `.env` file.
+
+### 5. Initialize the Database
+
+```bash
+npx prisma migrate dev
+```
+
+Generate the Prisma Client if required:
+
+```bash
+npx prisma generate
+```
+
+### 6. Start the Backend
 
 ```bash
 npm run dev
 ```
 
-### Step 5: Open the Application
+The backend runs at:
 
-Visit the local development URL displayed in your terminal:
+```text
+http://localhost:5000
+```
+
+### 7. Start the Frontend
+
+Open another terminal in the main project directory:
+
+```bash
+npm run dev
+```
+
+The frontend runs at:
 
 ```text
 http://localhost:5173/
 ```
 
-### Step 6: Generate a Production Build
+### 8. Build the Applications
+
+Frontend:
 
 ```bash
 npm run build
 ```
 
+Backend:
+
+```bash
+cd backend
+npm run build
+```
+
+---
+
+## 🧪 Testing
+
+GitSight includes backend testing using Vitest and Supertest.
+
+Run the complete backend test suite:
+
+```bash
+cd backend
+npm test
+```
+
+Run tests in watch mode:
+
+```bash
+npm run test:watch
+```
+
+Current testing coverage includes:
+
+- Root endpoint and health checks.
+- GitHub API cache behaviour.
+- Cache clearing.
+- Repository not-found responses.
+- GitHub API rate-limit responses.
+- Unexpected server errors.
+- Search query validation.
+- Pagination validation.
+
+---
+
+## 🔗 API Overview
+
+GitSight exposes REST endpoints for repository information, analytics, caching and historical snapshots.
+
+| Endpoint                                          | Method | Purpose                     |
+| ------------------------------------------------- | ------ | --------------------------- |
+| `/api/health`                                     | GET    | Backend health check        |
+| `/api/repositories/search`                        | GET    | Search repositories         |
+| `/api/repositories/:owner/:repo`                  | GET    | Repository details          |
+| `/api/repositories/:owner/:repo/commits`          | GET    | Commit history              |
+| `/api/repositories/:owner/:repo/contributors`     | GET    | Contributor information     |
+| `/api/repositories/:owner/:repo/languages`        | GET    | Language statistics         |
+| `/api/repositories/:owner/:repo/commit-activity`  | GET    | Weekly commit activity      |
+| `/api/repositories/:owner/:repo/issues/analytics` | GET    | Issue analytics             |
+| `/api/repositories/:owner/:repo/pulls/analytics`  | GET    | Pull request analytics      |
+| `/api/repositories/:owner/:repo/health`           | GET    | Repository health score     |
+| `/api/repositories/:owner/:repo/snapshot`         | POST   | Capture repository snapshot |
+| `/api/repositories/:owner/:repo/growth`           | GET    | Historical growth analytics |
+| `/api/cache/stats`                                | GET    | Cache statistics            |
+| `/api/cache/clear`                                | DELETE | Clear GitHub API cache      |
+
 ---
 
 ## 💡 What Makes GitSight Different?
 
-GitHub provides extensive repository information and development tools. However, exploring multiple repositories, interpreting their metrics, and comparing their activity can require navigating several different pages.
+GitSight aims to make repository exploration more insightful by combining multiple dimensions of GitHub data.
 
-**GitSight brings these capabilities together through a unified repository intelligence dashboard.**
+**Centralized Discovery**
+Explore public repositories without navigating multiple GitHub pages.
 
-Its key differentiators include:
+**Visual Intelligence**
+Transform raw metrics into interactive charts and understandable insights.
 
-- **Centralized Discovery:** Explore public repositories through one search interface.
-- **Visual Analytics:** Convert repository statistics into interactive charts.
-- **Health Evaluation:** Assess repository activity and maintenance signals through a weighted heuristic model.
-- **Development Insights:** Explore commits, contributors, programming languages, and activity.
-- **Comparative Analysis:** Evaluate two repositories using multiple performance indicators.
-- **Personalized Exploration:** Save and organize repositories through bookmarks.
+**Repository Health Evaluation**
+Use a weighted heuristic model to examine development and maintenance signals.
 
-Rather than displaying repository statistics alone, GitSight organizes publicly available GitHub signals into an accessible interface that simplifies repository exploration and analysis.
+**Historical Tracking**
+Store repository snapshots and observe changes over time.
+
+**Efficient API Integration**
+Use server-side caching to reduce unnecessary repeated requests.
+
+**Comparative Analysis**
+Evaluate repositories through multiple development and community metrics.
 
 ---
 
-## 🔮 Future Enhancements
+## 🔮 Future Roadmap
 
-Potential improvements planned for future versions include:
+GitSight is actively evolving. Potential future improvements include:
 
-- AI-powered repository summaries.
-- Advanced repository health evaluation.
-- Pull Request and Issue Intelligence Dashboard.
-- Issue resolution and pull request analytics.
-- Advanced contributor activity timelines.
-- Repository trend analysis and prediction.
-- GitHub authentication and personalized dashboards.
-- Advanced repository filtering and sorting.
-- Historical repository performance tracking.
+- [ ] AI-powered repository summaries.
+- [ ] Advanced repository comparison.
+- [ ] Repository trend analysis and prediction.
+- [ ] Advanced contributor activity timelines.
+- [ ] Export analytics to CSV and PDF.
+- [ ] Enhanced issue and pull request intelligence.
+- [ ] More comprehensive repository health evaluation.
+- [ ] Advanced repository filtering.
+- [ ] GitHub authentication and personalized dashboards.
+- [ ] Additional historical growth visualizations.
+
+Community contributions and new ideas are welcome!
 
 ---
 
 ## ⚠️ Limitations
 
-- The current application focuses on publicly accessible GitHub repositories.
+- The platform currently focuses on publicly accessible GitHub repositories.
 - GitHub API rate limits may affect requests.
 - Some repository statistics may temporarily be unavailable.
-- Weekly commit activity depends on GitHub's availability of repository statistics.
-- Health scores are heuristic estimates and should not be interpreted as definitive measures of software quality.
-- Bookmark information is stored locally in the browser and is not synchronized across devices.
+- Weekly commit activity depends on GitHub's statistics availability.
+- Repository health scores are heuristic estimates, not definitive software-quality measurements.
+- Bookmarks are stored locally in the browser and are not synchronized across devices.
+- Historical growth analysis depends on the snapshots captured by GitSight over time.
 
 ---
 
-## 👩‍💻 Developer
+## 🤝 Contributing
 
-**Ganika V**
+GitSight welcomes developers who are interested in open-source development, analytics, backend engineering, frontend development and improving developer tools.
 
-Computer Science and Engineering Student  
+Whether you're fixing a bug, improving the interface, optimizing an API or introducing a new analytical feature, contributions are appreciated.
+
+Before contributing:
+
+1. Read `CONTRIBUTING.md`.
+2. Explore the existing issues.
+3. Choose an appropriate task.
+4. Follow the repository's contribution guidelines.
+5. Submit a pull request with a clear explanation of your changes.
+
+Let's build something meaningful together!
+
+---
+
+## 👩‍💻 Project Maintainer
+
+\<div align="center">
+
+### Ganika V
+
+Computer Science and Engineering
 Atria Institute of Technology
 
-GitHub: [@ganikav21](https://github.com/ganikav21)
+[GitHub](https://github.com/ganikav21)
+
+\</div>
 
 ---
 
@@ -354,8 +577,21 @@ This project is developed for academic and educational purposes.
 
 ---
 
-<p align="center">
-  <strong>GitSight – Discover the Story Behind Every Repository.</strong>
-  <br/>
-  Built to turn repository data into meaningful insights.
-</p>
+\<div align="center">
+
+# 🔭 GitSight 2.0
+
+### Discover the Story Behind Every Repository.
+
+*Built to turn repository data into meaningful development intelligence.*
+
+**Explore. Understand. Contribute.**
+
+\</div>
+---
+
+## Webhook Integration Test
+
+This section is temporarily added to verify GitHub webhook integration for Winter of Code Social 2026.
+
+Webhook events are monitored to ensure repository activity is delivered successfully.
