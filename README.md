@@ -359,3 +359,10 @@ This project is developed for academic and educational purposes.
   <br/>
   Built to turn repository data into meaningful insights.
 </p>
+---
+
+## Webhook Integration Test
+
+This section is temporarily added to verify GitHub webhook integration for Winter of Code Social 2026.
+
+Webhook events are monitored to ensure repository activity is delivered successfully.
