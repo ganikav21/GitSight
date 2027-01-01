@@ -4,22 +4,35 @@
 
 ### GitHub Repository Intelligence & Analytics Platform
 
+\<img src="[https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&pause=1000&color=38BDF8&center=true&vCenter=true&width=700&lines=Discover+Repositories.;Analyze+Development+Activity.;Evaluate+Repository+Health.;Understand+Open-Source+Growth](https://readme-typing-svg.demolab.com?font=Fira+Code\&weight=600\&size=20\&pause=1000\&color=38BDF8\&center=true\&vCenter=true\&width=700\&lines=Discover+Repositories.;Analyze+Development+Activity.;Evaluate+Repository+Health.;Understand+Open-Source+Growth)." alt="Animated GitSight introduction" />
+
+\<br/>
+
 **Discover. Analyze. Compare. Understand.**
 
 Turning raw GitHub repository data into meaningful development intelligence.
 
 \<br/>
 
+\<a href="[https://github.com/ganikav21/gitsight](https://github.com/ganikav21/gitsight)">
+\<img src="[https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge\&logo=github)" />
+\</a>
+\<a href="[https://github.com/ganikav21/gitsight/issues](https://github.com/ganikav21/gitsight/issues)">
+\<img src="[https://img.shields.io/badge/Issues-Explore-blue?style=for-the-badge&logo=github](https://img.shields.io/badge/Issues-Explore-blue?style=for-the-badge\&logo=github)" />
+\</a>
+\<a href="[https://github.com/ganikav21/gitsight/blob/main/CONTRIBUTING.md](https://github.com/ganikav21/gitsight/blob/main/CONTRIBUTING.md)">
+\<img src="[https://img.shields.io/badge/Contributions-Welcome-brightgreen?style=for-the-badge](https://img.shields.io/badge/Contributions-Welcome-brightgreen?style=for-the-badge)" />
+\</a>
 
+\<br/>\<br/>
 
+\<img src="[https://img.shields.io/badge/Frontend-React-61DAFB?style=flat-square&logo=react&logoColor=black](https://img.shields.io/badge/Frontend-React-61DAFB?style=flat-square\&logo=react\&logoColor=black)" />
+\<img src="[https://img.shields.io/badge/Backend-Express-000000?style=flat-square&logo=express](https://img.shields.io/badge/Backend-Express-000000?style=flat-square\&logo=express)" />
+\<img src="[https://img.shields.io/badge/Language-TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white](https://img.shields.io/badge/Language-TypeScript-3178C6?style=flat-square\&logo=typescript\&logoColor=white)" />
+\<img src="[https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white](https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square\&logo=sqlite\&logoColor=white)" />
+\<img src="[https://img.shields.io/badge/ORM-Prisma-2D3748?style=flat-square&logo=prisma](https://img.shields.io/badge/ORM-Prisma-2D3748?style=flat-square\&logo=prisma)" />
 
-
-\
-
-
-\<br/>
-
-[Explore Repository](https://github.com/ganikav21/gitsight) · [Report an Issue](https://github.com/ganikav21/gitsight/issues) · [Contribute](CONTRIBUTING.md)
+\<br/>\<br/>
 
 \</div>
 
@@ -29,19 +42,19 @@ Turning raw GitHub repository data into meaningful development intelligence.
 
 GitSight is a full-stack **GitHub Repository Intelligence and Analytics Platform** designed to transform publicly available GitHub data into actionable development insights.
 
-Rather than simply displaying repository statistics, GitSight brings repository discovery, development analytics, community engagement metrics, health evaluation and historical growth tracking into a unified interactive dashboard.
+Instead of simply displaying repository statistics, GitSight combines repository discovery, development analytics, community engagement metrics, health evaluation and historical growth tracking in one interactive dashboard.
 
-Powered by the GitHub REST API and a dedicated backend, the platform processes repository information and presents it through meaningful visualizations and analytical indicators.
+Powered by the GitHub REST API and a dedicated Express backend, GitSight processes repository information and presents it through visualizations, analytical indicators and historical comparisons.
 
-Whether you're a developer exploring open-source projects, a student evaluating repositories or a researcher studying development activity, GitSight helps you understand the story behind a repository.
+Whether you're exploring open-source projects, evaluating repositories or studying development activity, GitSight helps you understand the story behind a repository.
 
-> **More than repository statistics. A deeper perspective on open-source development.**
+> More than repository statistics. A deeper perspective on open-source development.
 
 ---
 
-## 🚀 Features
+## 🚀 Key Features
 
-### 01. 🔍 Repository Discovery
+### 🔍 01. Repository Discovery
 
 Explore public GitHub repositories through an intuitive search experience.
 
@@ -51,7 +64,7 @@ Explore public GitHub repositories through an intuitive search experience.
 - Access original repositories through GitHub links.
 - Discover repositories based on popularity.
 
-### 02. 📊 Interactive Analytics Dashboard
+### 📊 02. Interactive Analytics Dashboard
 
 Transform repository information into an accessible visual experience.
 
@@ -61,7 +74,7 @@ Transform repository information into an accessible visual experience.
 - Repository-level metrics.
 - Structured development insights.
 
-### 03. 🛡️ Repository Health Intelligence
+### 🛡️ 03. Repository Health Intelligence
 
 GitSight implements a heuristic-based Repository Health Score to evaluate repository activity and maintenance signals.
 
@@ -73,7 +86,7 @@ GitSight implements a heuristic-based Repository Health Score to evaluate reposi
 | Project Maintenance  |      25% |
 | **Total**            | **100%** |
 
-**Health analysis includes:**
+Health analysis includes:
 
 - Overall health score out of 100.
 - Individual category scores.
@@ -81,11 +94,9 @@ GitSight implements a heuristic-based Repository Health Score to evaluate reposi
 - Health status classification.
 - Automated recommendations based on evaluated signals.
 
-The scoring model considers development activity, commit recency, community signals, issue backlog and repository update recency.
-
 *Note: This is a GitSight-defined heuristic model, not an official GitHub rating or a comprehensive assessment of software quality.*
 
-### 04. 💻 Programming Language Intelligence
+### 💻 04. Programming Language Intelligence
 
 Understand the technology composition of repositories.
 
@@ -95,7 +106,7 @@ Understand the technology composition of repositories.
 - Identify primary programming languages.
 - Compare language composition.
 
-### 05. 📈 Development Activity Analytics
+### 📈 05. Development Activity Analytics
 
 Explore how repositories evolve through their development activity.
 
@@ -105,11 +116,11 @@ Explore how repositories evolve through their development activity.
 - Weekly commit activity.
 - Development activity visualizations.
 
-### 06. ⚖️ Repository Comparison
+### ⚖️ 06. Repository Comparison
 
 Compare two public GitHub repositories side by side.
 
-**Comparison metrics include:**
+Comparison metrics include:
 
 - Stars
 - Forks
@@ -117,15 +128,13 @@ Compare two public GitHub repositories side by side.
 - Open issues
 - Repository size
 
-GitSight highlights differences between repositories to make comparative analysis easier.
-
-**Example comparisons:**
+Example comparisons:
 
 - `facebook/react` vs `vuejs/core`
 - `tensorflow/tensorflow` vs `pytorch/pytorch`
 - `microsoft/TypeScript` vs `python/cpython`
 
-### 07. 📌 Bookmark Management
+### 📌 07. Bookmark Management
 
 Build a personalized collection of interesting repositories.
 
@@ -135,11 +144,11 @@ Build a personalized collection of interesting repositories.
 - Clear saved collections.
 - Persist bookmarks using browser Local Storage.
 
-### 08. 📉 Historical Repository Growth
+### 📉 08. Historical Repository Growth
 
 Go beyond current repository statistics and explore how repositories change over time.
 
-GitSight 2.0 introduces historical repository snapshots using a backend-integrated database.
+GitSight introduces historical repository snapshots using backend-integrated database storage.
 
 - Capture repository snapshots.
 - Store historical repository metrics.
@@ -149,9 +158,7 @@ GitSight 2.0 introduces historical repository snapshots using a backend-integrat
 - Visualize historical repository growth.
 - Explore previously captured snapshots.
 
-Historical snapshots make it possible to examine repository development trends instead of relying exclusively on current statistics.
-
-### 09. ⚡ Intelligent API Caching
+### ⚡ 09. Intelligent API Caching
 
 GitSight incorporates a server-side caching mechanism to improve API efficiency.
 
@@ -162,9 +169,7 @@ GitSight incorporates a server-side caching mechanism to improve API efficiency.
 - Calculate cache hit rate.
 - Clear cached information when required.
 
-This helps reduce unnecessary repeated GitHub API requests.
-
-### 10. 🔬 Issue & Pull Request Analytics
+### 🔬 10. Issue & Pull Request Analytics
 
 Explore repository collaboration and maintenance signals.
 
@@ -178,52 +183,51 @@ Explore repository collaboration and maintenance signals.
 
 ## 🏗️ System Architecture
 
-GitSight 2.0 follows a full-stack architecture consisting of an interactive frontend, an Express backend, GitHub API integration and persistent database storage.
+GitSight follows a full-stack architecture consisting of an interactive frontend, an Express backend, GitHub API integration and persistent database storage.
 
 ```text
-                       USER
-                         |
-                         v
-                 REACT FRONTEND
-                         |
-             +-----------+-----------+
-             |           |           |
-             v           v           v
-          SEARCH      ANALYTICS   COMPARISON
-          MODULE      DASHBOARD    MODULE
-             |           |           |
-             +-----------+-----------+
-                         |
-                         v
-                  EXPRESS BACKEND
-                         |
-             +-----------+-----------+
-             |           |           |
-             v           v           v
-        REPOSITORY    CACHE       ANALYTICS
-        SERVICES     SERVICE      SERVICES
-             |           |           |
-             +-----------+-----------+
-                         |
-              +----------+----------+
-              |                     |
-              v                     v
-        GITHUB REST API         SQLITE DB
-              |                     |
-              v                     v
-        PUBLIC REPOSITORY      HISTORICAL
-             DATA              SNAPSHOTS
-              |                     |
-              +----------+----------+
-                         |
-                         v
-                 DATA PROCESSING
-                         |
-                         v
-                  VISUALIZATION
-                         |
-                         v
-                  GITSIGHT UI
+                        USER
+                          |
+                          v
+                   REACT FRONTEND
+                          |
+              +-----------+-----------+
+              |           |           |
+              v           v           v
+           SEARCH     ANALYTICS   COMPARISON
+           MODULE     DASHBOARD    MODULE
+              |           |           |
+              +-----------+-----------+
+                          |
+                          v
+                   EXPRESS BACKEND
+                          |
+              +-----------+-----------+
+              |           |           |
+              v           v           v
+         REPOSITORY     CACHE      ANALYTICS
+          SERVICES     SERVICE     SERVICES
+              |           |           |
+              +-----------+-----------+
+                          |
+                +---------+---------+
+                |                   |
+                v                   v
+           GITHUB REST API       SQLITE DB
+                |                   |
+                v                   v
+          REPOSITORY DATA    HISTORICAL SNAPSHOTS
+                |                   |
+                +---------+---------+
+                          |
+                          v
+                    DATA PROCESSING
+                          |
+                          v
+                    VISUALIZATION
+                          |
+                          v
+                      GITSIGHT UI
 ```
 
 ### Application Workflow
@@ -264,6 +268,12 @@ GitSight 2.0 follows a full-stack architecture consisting of an interactive fron
 ```text
 gitsight/
 │
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug_report.md
+│   │   └── feature_request.md
+│   └── PULL_REQUEST_TEMPLATE.md
+│
 ├── backend/
 │   ├── prisma/
 │   │   ├── migrations/
@@ -300,7 +310,8 @@ gitsight/
 │   │
 │   ├── prisma.config.ts
 │   ├── package.json
-│   └── .env
+│   ├── package-lock.json
+│   └── .gitignore
 │
 ├── public/
 ├── src/
@@ -315,6 +326,7 @@ gitsight/
 ├── tsconfig.json
 ├── vite.config.ts
 ├── .gitignore
+├── CONTRIBUTING.md
 └── README.md
 ```
 
@@ -430,6 +442,29 @@ npm run build
 
 ---
 
+## 🔗 API Overview
+
+GitSight exposes REST endpoints for repository information, analytics, caching and historical snapshots.
+
+| Endpoint                                          | Method | Purpose                     |
+| ------------------------------------------------- | ------ | --------------------------- |
+| `/api/health`                                     | GET    | Backend health check        |
+| `/api/repositories/search`                        | GET    | Search repositories         |
+| `/api/repositories/:owner/:repo`                  | GET    | Repository details          |
+| `/api/repositories/:owner/:repo/commits`          | GET    | Commit history              |
+| `/api/repositories/:owner/:repo/contributors`     | GET    | Contributor information     |
+| `/api/repositories/:owner/:repo/languages`        | GET    | Language statistics         |
+| `/api/repositories/:owner/:repo/commit-activity`  | GET    | Weekly commit activity      |
+| `/api/repositories/:owner/:repo/issues/analytics` | GET    | Issue analytics             |
+| `/api/repositories/:owner/:repo/pulls/analytics`  | GET    | Pull request analytics      |
+| `/api/repositories/:owner/:repo/health`           | GET    | Repository health score     |
+| `/api/repositories/:owner/:repo/snapshot`         | POST   | Capture repository snapshot |
+| `/api/repositories/:owner/:repo/growth`           | GET    | Historical growth analytics |
+| `/api/cache/stats`                                | GET    | Cache statistics            |
+| `/api/cache/clear`                                | DELETE | Clear GitHub API cache      |
+
+---
+
 ## 🧪 Testing
 
 GitSight includes backend testing using Vitest and Supertest.
@@ -460,49 +495,30 @@ Current testing coverage includes:
 
 ---
 
-## 🔗 API Overview
-
-GitSight exposes REST endpoints for repository information, analytics, caching and historical snapshots.
-
-| Endpoint                                          | Method | Purpose                     |
-| ------------------------------------------------- | ------ | --------------------------- |
-| `/api/health`                                     | GET    | Backend health check        |
-| `/api/repositories/search`                        | GET    | Search repositories         |
-| `/api/repositories/:owner/:repo`                  | GET    | Repository details          |
-| `/api/repositories/:owner/:repo/commits`          | GET    | Commit history              |
-| `/api/repositories/:owner/:repo/contributors`     | GET    | Contributor information     |
-| `/api/repositories/:owner/:repo/languages`        | GET    | Language statistics         |
-| `/api/repositories/:owner/:repo/commit-activity`  | GET    | Weekly commit activity      |
-| `/api/repositories/:owner/:repo/issues/analytics` | GET    | Issue analytics             |
-| `/api/repositories/:owner/:repo/pulls/analytics`  | GET    | Pull request analytics      |
-| `/api/repositories/:owner/:repo/health`           | GET    | Repository health score     |
-| `/api/repositories/:owner/:repo/snapshot`         | POST   | Capture repository snapshot |
-| `/api/repositories/:owner/:repo/growth`           | GET    | Historical growth analytics |
-| `/api/cache/stats`                                | GET    | Cache statistics            |
-| `/api/cache/clear`                                | DELETE | Clear GitHub API cache      |
-
----
-
 ## 💡 What Makes GitSight Different?
 
-GitSight aims to make repository exploration more insightful by combining multiple dimensions of GitHub data.
-
 **Centralized Discovery**
+
 Explore public repositories without navigating multiple GitHub pages.
 
 **Visual Intelligence**
+
 Transform raw metrics into interactive charts and understandable insights.
 
 **Repository Health Evaluation**
+
 Use a weighted heuristic model to examine development and maintenance signals.
 
 **Historical Tracking**
+
 Store repository snapshots and observe changes over time.
 
 **Efficient API Integration**
+
 Use server-side caching to reduce unnecessary repeated requests.
 
 **Comparative Analysis**
+
 Evaluate repositories through multiple development and community metrics.
 
 ---
@@ -540,14 +556,14 @@ Community contributions and new ideas are welcome!
 
 ## 🤝 Contributing
 
-GitSight welcomes developers who are interested in open-source development, analytics, backend engineering, frontend development and improving developer tools.
+GitSight welcomes developers interested in open-source development, analytics, backend engineering, frontend development and improving developer tools.
 
 Whether you're fixing a bug, improving the interface, optimizing an API or introducing a new analytical feature, contributions are appreciated.
 
 Before contributing:
 
-1. Read `CONTRIBUTING.md`.
-2. Explore the existing issues.
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md).
+2. Explore the [existing issues](https://github.com/ganikav21/gitsight/issues).
 3. Choose an appropriate task.
 4. Follow the repository's contribution guidelines.
 5. Submit a pull request with a clear explanation of your changes.
@@ -565,7 +581,7 @@ Let's build something meaningful together!
 Computer Science and Engineering
 Atria Institute of Technology
 
-[GitHub](https://github.com/ganikav21)
+\<a href="[https://github.com/ganikav21](https://github.com/ganikav21)"> \<img src="[https://img.shields.io/badge/GitHub-ganikav21-181717?style=for-the-badge&logo=github](https://img.shields.io/badge/GitHub-ganikav21-181717?style=for-the-badge\&logo=github)" /> \</a>
 
 \</div>
 
@@ -573,25 +589,20 @@ Atria Institute of Technology
 
 ## 📜 License
 
-This project is developed for academic and educational purposes.
+No open-source license has been specified yet. Please check the repository for licensing terms before redistributing or reusing the project.
 
 ---
 
 \<div align="center">
 
-# 🔭 GitSight 2.0
+\<img src="[https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=38BDF8&center=true&vCenter=true&width=650&lines=Discover+the+Story+Behind+Every+Repository.;Explore.+Understand.+Contribute](https://readme-typing-svg.demolab.com?font=Fira+Code\&weight=600\&size=22\&pause=1000\&color=38BDF8\&center=true\&vCenter=true\&width=650\&lines=Discover+the+Story+Behind+Every+Repository.;Explore.+Understand.+Contribute)." alt="GitSight closing animation" />
 
-### Discover the Story Behind Every Repository.
+\<br/>\<br/>
 
-*Built to turn repository data into meaningful development intelligence.*
+**Built to turn repository data into meaningful development intelligence.**
 
-**Explore. Understand. Contribute.**
+⭐ If you find GitSight interesting, consider starring the repository!
+
+[Explore GitSight](https://github.com/ganikav21/gitsight) · [Report an Issue](https://github.com/ganikav21/gitsight/issues) · [Contribute](https://github.com/ganikav21/gitsight/blob/main/CONTRIBUTING.md)
 
 \</div>
----
-
-## Webhook Integration Test
-
-This section is temporarily added to verify GitHub webhook integration for Winter of Code Social 2026.
-
-Webhook events are monitored to ensure repository activity is delivered successfully.
