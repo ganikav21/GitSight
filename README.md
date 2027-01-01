@@ -212,7 +212,9 @@ API Integration	GitHub REST API	Repository information
 Testing	Vitest	Backend testing
 API Testing	Supertest	HTTP endpoint testing
 
-📂 Project Structure
+## 📂 Project Structure
+
+```text
 gitsight/
 │
 ├── .github/
@@ -257,6 +259,7 @@ gitsight/
 │   └── .gitignore
 │
 ├── public/
+│
 ├── src/
 │   ├── App.tsx
 │   ├── RepositoryGrowthAnalysis.tsx
@@ -271,6 +274,8 @@ gitsight/
 ├── .gitignore
 ├── CONTRIBUTING.md
 └── README.md
+
+
 ⚙️ Getting Started
 Follow these instructions to run GitSight locally.
 
