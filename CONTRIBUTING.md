@@ -142,6 +142,22 @@ GitSight uses the following difficulty levels:
 | `level 3` | Advanced | Complex features, architecture changes and challenging technical tasks. |
 
 For Winter of Code Social contributions, eligible issues and pull requests must also follow the program's required labeling rules.
+### Winter of Code Social Requirements
+
+For eligible Winter of Code Social contributions, every pull request must include:
+
+- The `wocs` label.
+- Exactly one difficulty label: `level 1`, `level 2`, or `level 3`.
+
+Points are awarded according to the difficulty:
+
+| Difficulty | Points |
+|---|---:|
+| Level 1 | 2 |
+| Level 2 | 5 |
+| Level 3 | 11 |
+
+Please ensure your pull request has the correct labels before requesting a review.
 
 ### Claiming an Issue
 
