@@ -724,3 +724,163 @@ export const getRepositoryHealthScore = async (
     },
   };
 };
+
+// ======================================================
+// REPOSITORY BUS-FACTOR & MAINTENANCE RISK INTELLIGENCE
+// ======================================================
+
+export const getRepositoryRiskAnalysis = async (
+  owner: string,
+  repo: string
+) => {
+  const [
+    commitActivity,
+    issueAnalytics,
+    pullRequestAnalytics,
+    contributors,
+  ] = await Promise.all([
+    getRepositoryCommitActivity(owner, repo),
+    getRepositoryIssueAnalytics(owner, repo),
+    getRepositoryPullRequestAnalytics(owner, repo),
+    getRepositoryContributors(owner, repo, 1, 100),
+  ]);
+
+  const contributorList: Array<{ login?: string; contributions?: number }> =
+    Array.isArray(contributors) ? contributors : [];
+
+  const sortedContributions = contributorList
+    .map((c) => (typeof c.contributions === "number" ? c.contributions : 0))
+    .filter((n) => n > 0)
+    .sort((a, b) => b - a);
+
+  const totalContributions = sortedContributions.reduce((s, n) => s + n, 0);
+  const topContributorShare =
+    totalContributions > 0
+      ? Number(((sortedContributions[0] / totalContributions) * 100).toFixed(2))
+      : 0;
+
+  let busFactor = 0;
+  if (totalContributions > 0) {
+    let cumulative = 0;
+    for (const count of sortedContributions) {
+      busFactor++;
+      cumulative += count;
+      if (cumulative / totalContributions >= 0.5) {
+        break;
+      }
+    }
+  }
+
+  // Bus-factor risk (0-35 points)
+  let busFactorRisk = 0;
+  if (busFactor === 0) busFactorRisk = 35;
+  else if (busFactor === 1) busFactorRisk = topContributorShare >= 80 ? 35 : 28;
+  else if (busFactor === 2) busFactorRisk = 18;
+  else if (busFactor <= 4) busFactorRisk = 8;
+  else busFactorRisk = 2;
+
+  // Maintenance / staleness risk (0-30 points)
+  const weeklyData: Array<{ total?: number }> = Array.isArray(commitActivity)
+    ? commitActivity
+    : [];
+  const weeksTracked = weeklyData.length;
+  const inactiveWeeks = weeklyData.filter((w) => (w.total ?? 0) === 0).length;
+  const inactiveWeeksPercentage =
+    weeksTracked > 0
+      ? Number(((inactiveWeeks / weeksTracked) * 100).toFixed(2))
+      : 100;
+  const totalCommits = weeklyData.reduce((s, w) => s + (w.total ?? 0), 0);
+  const averageWeeklyCommits =
+    weeksTracked > 0 ? Number((totalCommits / weeksTracked).toFixed(2)) : 0;
+
+  const stalenessRisk = Number(
+    Math.min((inactiveWeeksPercentage / 100) * 30, 30).toFixed(2)
+  );
+
+  // Issue backlog risk (0-20 points)
+  const issueBacklogRisk = Number(
+    ((issueAnalytics.openPercentage / 100) * 20).toFixed(2)
+  );
+
+  // PR bottleneck risk (0-15 points)
+  const prBottleneckRisk = Number(
+    (((100 - pullRequestAnalytics.mergePercentage) / 100) * 15).toFixed(2)
+  );
+
+  const riskScore = Math.min(
+    100,
+    Math.round(busFactorRisk + stalenessRisk + issueBacklogRisk + prBottleneckRisk)
+  );
+
+  let riskLevel: "Low" | "Medium" | "High" | "Critical";
+  if (riskScore >= 75) riskLevel = "Critical";
+  else if (riskScore >= 50) riskLevel = "High";
+  else if (riskScore >= 25) riskLevel = "Medium";
+  else riskLevel = "Low";
+
+  const findings: string[] = [];
+  if (busFactor === 0) {
+    findings.push("No contributor commit history found.");
+  } else if (busFactor === 1) {
+    findings.push(
+      `Single-maintainer bus factor: 1 contributor accounts for ${topContributorShare}% of commits.`
+    );
+  }
+  if (weeksTracked > 0 && inactiveWeeksPercentage >= 50) {
+    findings.push(
+      `High inactivity: ${inactiveWeeksPercentage}% of tracked weeks had zero commits.`
+    );
+  }
+  if (issueAnalytics.totalIssues > 0 && issueAnalytics.openPercentage >= 60) {
+    findings.push(
+      `Growing issue backlog: ${issueAnalytics.openPercentage}% of issues remain open.`
+    );
+  }
+  if (
+    pullRequestAnalytics.totalPullRequests > 0 &&
+    pullRequestAnalytics.mergePercentage < 40
+  ) {
+    findings.push(
+      `Low PR merge rate: only ${pullRequestAnalytics.mergePercentage}% of pull requests are merged.`
+    );
+  }
+  if (findings.length === 0) {
+    findings.push("Healthy contributor distribution and active maintenance signals.");
+  }
+
+  return {
+    repository: `${owner}/${repo}`,
+    riskScore,
+    riskLevel,
+    busFactor,
+    topContributorShare,
+    findings,
+    breakdown: {
+      busFactorRisk: {
+        score: busFactorRisk,
+        maximum: 35,
+        busFactor,
+        contributorsAnalyzed: sortedContributions.length,
+        topContributorShare,
+      },
+      maintenanceRisk: {
+        score: stalenessRisk,
+        maximum: 30,
+        weeksTracked,
+        inactiveWeeks,
+        inactiveWeeksPercentage,
+        averageWeeklyCommits,
+      },
+      issueBacklogRisk: {
+        score: issueBacklogRisk,
+        maximum: 20,
+        openPercentage: issueAnalytics.openPercentage,
+      },
+      prBottleneckRisk: {
+        score: prBottleneckRisk,
+        maximum: 15,
+        mergePercentage: pullRequestAnalytics.mergePercentage,
+      },
+    },
+  };
+};

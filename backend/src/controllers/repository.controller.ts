@@ -12,6 +12,7 @@ import {
   getRepositoryIssueAnalytics,
   getRepositoryPullRequestAnalytics,
   getRepositoryHealthScore,
+  getRepositoryRiskAnalysis,
 } from "../services/github.service";
 
 // Search validation
@@ -405,6 +406,35 @@ export const repositoryHealthScoreController = async (
     });
   } catch (error) {
     console.error("REPOSITORY HEALTH SCORE ERROR:", error);
+    return handleGitHubError(error, res);
+  }
+};
+
+// Get repository bus-factor and maintenance risk analysis
+export const repositoryRiskAnalysisController = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const validation = repositorySchema.safeParse(req.params);
+
+    if (!validation.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid repository owner or name",
+      });
+    }
+
+    const { owner, repo } = validation.data;
+    const risk = await getRepositoryRiskAnalysis(owner, repo);
+
+    return res.status(200).json({
+      success: true,
+      message: "Repository risk analysis calculated successfully",
+      data: risk,
+    });
+  } catch (error) {
+    console.error("REPOSITORY RISK ANALYSIS ERROR:", error);
     return handleGitHubError(error, res);
   }
 };

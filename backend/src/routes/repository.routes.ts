@@ -9,7 +9,8 @@ import {
   repositoryCommitActivityController,
   repositoryIssueAnalyticsController,
   repositoryPullRequestAnalyticsController,
-  repositoryHealthScoreController
+  repositoryHealthScoreController,
+  repositoryRiskAnalysisController,
 } from "../controllers/repository.controller";
 
 const router = Router();
@@ -49,6 +50,10 @@ router.get(
 router.get(
   "/:owner/:repo/health",
   repositoryHealthScoreController
+);
+router.get(
+  "/:owner/:repo/risk",
+  repositoryRiskAnalysisController
 );
 
 export default router;
