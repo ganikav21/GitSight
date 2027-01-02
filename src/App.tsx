@@ -833,14 +833,23 @@ function RepositoryCard({
         </div>
 
         <button
+          type="button"
           onClick={() => onBookmark(repo)}
-          aria-label="Toggle bookmark"
-          className="rounded-lg p-2 text-slate-400 transition hover:bg-white/10 hover:text-indigo-400"
+          aria-label={isBookmarked
+            ? `Remove ${repo.full_name} from bookmarks`
+            : `Bookmark ${repo.full_name}`}
+          aria-pressed={isBookmarked}
+          title={isBookmarked ? 'Remove from bookmarks' : 'Add to bookmarks'}
+          className={`rounded-lg p-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
+            isBookmarked
+              ? 'bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20'
+              : 'text-slate-400 hover:bg-white/10 hover:text-indigo-400'
+          }`}
         >
           <Bookmark
             size={18}
             fill={isBookmarked ? 'currentColor' : 'none'}
-            className={isBookmarked ? 'text-indigo-400' : ''}
+            className={isBookmarked ? 'text-indigo-400' : 'text-slate-400'}
           />
         </button>
       </div>
@@ -1237,6 +1246,10 @@ export default function App() {
       return []
     }
   })
+  const [bookmarkNotice, setBookmarkNotice] = useState<{
+    kind: 'added' | 'removed' | 'cleared'
+    message: string
+  } | null>(null)
 
   const [selectedRepo, setSelectedRepo] = useState<Repository | null>(null)
 
@@ -1266,11 +1279,32 @@ const [analyticsError, setAnalyticsError] = useState('')
     localStorage.setItem('gitsight-bookmarks', JSON.stringify(bookmarks))
   }, [bookmarks])
 
+  useEffect(() => {
+    if (!bookmarkNotice) return
+
+    const timeout = window.setTimeout(() => setBookmarkNotice(null), 2800)
+    return () => window.clearTimeout(timeout)
+  }, [bookmarkNotice])
+
   const toggleBookmark = (repo: Repository) => {
+    const currentlyBookmarked = bookmarks.some(item => item.id === repo.id)
+
     setBookmarks(previous =>
       previous.some(item => item.id === repo.id)
         ? previous.filter(item => item.id !== repo.id)
         : [...previous, repo],
+    )
+
+    setBookmarkNotice(
+      currentlyBookmarked
+        ? {
+            kind: 'removed',
+            message: `${repo.full_name} removed from bookmarks`,
+          }
+        : {
+            kind: 'added',
+            message: `${repo.full_name} added to bookmarks`,
+          },
     )
   }
 
@@ -2476,7 +2510,14 @@ const analyzeDirectRepository = async (
 
                 {bookmarks.length > 0 && (
                   <button
-                    onClick={() => setBookmarks([])}
+                    type="button"
+                    onClick={() => {
+                      setBookmarks([])
+                      setBookmarkNotice({
+                        kind: 'cleared',
+                        message: 'All bookmarks removed',
+                      })
+                    }}
                     className="flex items-center gap-2 text-xs text-red-400 hover:text-red-300"
                   >
                     <Trash2 size={15} />
@@ -2497,9 +2538,11 @@ const analyzeDirectRepository = async (
                       />
 
                       <button
+                        type="button"
                         onClick={() => toggleBookmark(repo)}
                         className="absolute bottom-5 right-5 rounded-lg p-2 text-red-400 hover:bg-red-500/10"
-                        aria-label="Remove bookmark"
+                        aria-label={`Remove ${repo.full_name} from bookmarks`}
+                        title="Remove from bookmarks"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -2757,6 +2800,29 @@ const analyzeDirectRepository = async (
           </footer>
         </main>
       </div>
+
+      {bookmarkNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-50 flex max-w-[calc(100vw-2.5rem)] items-center gap-3 rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-sm text-white shadow-2xl shadow-black/40"
+        >
+          <span
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+              bookmarkNotice.kind === 'added'
+                ? 'bg-indigo-500/15 text-indigo-300'
+                : 'bg-red-500/10 text-red-300'
+            }`}
+          >
+            {bookmarkNotice.kind === 'added' ? (
+              <Bookmark size={16} fill="currentColor" />
+            ) : (
+              <Trash2 size={16} />
+            )}
+          </span>
+          <span>{bookmarkNotice.message}</span>
+        </div>
+      )}
     </div>
   )
 }
