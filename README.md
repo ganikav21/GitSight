@@ -569,7 +569,15 @@ Atria Institute of Technology
 
 ## 📜 License
 
-No open-source license has been specified yet. Please check the repository for licensing terms before redistributing or reusing the project.
+Copyright © 2027 GANIKA V. All Rights Reserved.
+
+GitSight 2.0 is proprietary software. All rights to its source code, architecture, design, documentation and associated assets are reserved by the project owner.
+
+Contributions are welcome through forks and pull requests to the original repository, subject to the project's contribution guidelines.
+
+Forking for contribution purposes does not grant permission to independently redistribute, commercialise, rebrand or publish copies of GitSight.
+
+For complete permissions and restrictions, please refer to the [LICENSE](LICENSE) file.
 
 ---
 
