@@ -122,13 +122,31 @@ const requestGitHub = async <T>(
 
   cacheMisses++;
 
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      ...githubHeaders,
-      ...options.headers,
-    },
-  });
+  const authHeader: Record<string, string> = {};
+  const hasExplicitAuth =
+    options.headers !== undefined &&
+    new Headers(options.headers).has("authorization");
+  if (!hasExplicitAuth && process.env.GITHUB_TOKEN) {
+    authHeader.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...options,
+      signal: options.signal ?? AbortSignal.timeout(15_000),
+      headers: {
+        ...githubHeaders,
+        ...authHeader,
+        ...options.headers,
+      },
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new GitHubApiError("GitHub API request timed out", 504);
+    }
+    throw error;
+  }
 
   // GitHub may still be calculating repository statistics
   if (response.status === 202) {

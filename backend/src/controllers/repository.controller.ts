@@ -21,10 +21,18 @@ const searchSchema = z.object({
   per_page: z.coerce.number().int().min(1).max(30).default(10),
 });
 
-// Repository parameter validation
+// Repository parameter validation (GitHub owner & repo naming rules)
+const GITHUB_OWNER_REGEX = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
+const GITHUB_REPO_REGEX = /^[A-Za-z0-9._-]{1,100}$/;
+
 const repositorySchema = z.object({
-  owner: z.string().min(1),
-  repo: z.string().min(1),
+  owner: z
+    .string()
+    .regex(GITHUB_OWNER_REGEX, "Invalid GitHub owner name"),
+  repo: z
+    .string()
+    .regex(GITHUB_REPO_REGEX, "Invalid GitHub repository name")
+    .refine((val) => val !== "." && val !== "..", "Invalid GitHub repository name"),
 });
 
 // Pagination validation
