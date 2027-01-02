@@ -1,4 +1,5 @@
 import prisma from "../config/prisma";
+import { GitHubApiError } from "./github.service";
 
 const GITHUB_API = "https://api.github.com";
 
@@ -10,14 +11,31 @@ const getGitHubHeaders = () => ({
   }),
 });
 
-async function fetchGitHub<T>(endpoint: string): Promise<T> {
-  const response = await fetch(`${GITHUB_API}${endpoint}`, {
-    headers: getGitHubHeaders(),
-  });
+async function fetchGitHub<T>(
+  endpoint: string,
+  emptyOnNoContent?: T,
+): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${GITHUB_API}${endpoint}`, {
+      headers: getGitHubHeaders(),
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new GitHubApiError("GitHub API request timed out", 504);
+    }
+    throw error;
+  }
+
+  if (response.status === 204 && emptyOnNoContent !== undefined) {
+    return emptyOnNoContent;
+  }
 
   if (!response.ok) {
-    throw new Error(
+    throw new GitHubApiError(
       `GitHub API error: ${response.status} ${response.statusText}`,
+      response.status,
     );
   }
 
@@ -51,6 +69,7 @@ export async function captureRepositorySnapshot(
 
     fetchGitHub<GitHubContributor[]>(
       `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contributors?per_page=100`,
+      [],
     ),
   ]);
 
@@ -61,7 +80,7 @@ export async function captureRepositorySnapshot(
       fullName: repository.full_name,
       stars: repository.stargazers_count,
       forks: repository.forks_count,
-      contributors: contributors.length,
+      contributors: Array.isArray(contributors) ? contributors.length : 0,
       openIssues: repository.open_issues_count,
     },
   });
@@ -74,15 +93,17 @@ export async function getRepositoryGrowth(
   repo: string,
 ) {
   const fullName = `${owner}/${repo}`;
+  const normalizedTarget = fullName.toLowerCase();
 
-  const snapshots = await prisma.repositorySnapshot.findMany({
-    where: {
-  fullName: fullName,
-},
+  const allSnapshots = await prisma.repositorySnapshot.findMany({
     orderBy: {
       capturedAt: "asc",
     },
   });
+
+  const snapshots = allSnapshots.filter(
+    (s) => s.fullName.toLowerCase() === normalizedTarget,
+  );
 
   if (snapshots.length === 0) {
     return {
@@ -98,7 +119,7 @@ export async function getRepositoryGrowth(
   const latest = snapshots[snapshots.length - 1];
 
   return {
-    repository: fullName,
+    repository: latest.fullName,
     totalSnapshots: snapshots.length,
     snapshots,
     growth: {
